@@ -1,0 +1,53 @@
+NEXUSBIZ: DENTAL EDITION - PROJECT TRACKING
+==========================================
+
+1. OBJECTIVES: WHAT THE APP SHOULD DO
+-------------------------------------
+NexusBiz is a high-end, professional practice management system designed for dental clinics.
+Key pillars include:
+- Security & Privacy: Offline-first architecture with local SQLite storage.
+- UI/UX Excellence: Windows Native Desktop aesthetic (Ribbon Nav, 4px corners, Segoe UI).
+- Clinical Accuracy: Detailed 5-surface interactive odontogram (Adult & Pediatric).
+- Automation: 2-way Google Calendar sync and WhatsApp patient communication.
+- Treatment Planning: Advanced multi-phase planning for complex clinical cases.
+- Global Ready: Full bilingual support (English/French).
+
+2. COMPLETED FEATURES: WHAT HAS BEEN DONE
+-----------------------------------------
+[PHASE 1: FOUNDATION]
+- Desktop Layout: Top Ribbon Navigation (MS Office style) with Context Toolbars.
+- Windows Title Bar: Custom native-style window controls with drag support.
+- Local Persistence: RELATIONAL local storage (Mock layer ready for Electron SQLite).
+- Theme engine: Light/Dark modes tuned for standard Windows color palettes.
+
+[PHASE 2: PATIENT MANAGEMENT]
+- High-Density Directory: Excel-style data grid for fast scanning of clinical records.
+- Patient Detail Fix: Complete restoration of clinical tabs (Ledger, Chart, Plans).
+- Context Menus: Native Windows-style right-click menus on patients and appointments.
+- Medical Alerts: High-visibility desktop banners for clinical safety.
+
+[PHASE 3: CLINICAL TOOLS]
+- Interactive Charting: SVG-based odontogram with 5-surface selection.
+- Treatment Planning Builder: Linked Odontogram procedures to Phased Plans.
+- Imaging Vault: Manual intraoral photo organization and capture.
+
+[PHASE 4: BUSINESS & INTEGRATION]
+- Financial AR Aging: Advanced debt tracking with 30/60/90+ day buckets.
+- Bulk Rescheduling: Admin tool to mass-move appointments during doctor absences.
+- Availability Logic: Strict enforcement of zero double-booking and procedure buffer times.
+- Waitlist "First-Win": Logic to auto-fill cancellations from the waiting list.
+
+3. ROADMAP: NEXT STEPS TO TAKE
+------------------------------
+[TECHNICAL REFINEMENT]
+- Electron IPC: Implement the actual better-sqlite3 bridge for native persistence.
+- Keyboard Mastery: Add full hotkey support (F2 for edit, Del for cancel, etc).
+- Report Engine: Professional A4 PDF rendering with clinical branding.
+
+[SECURITY & COMPLIANCE]
+- Audit Log Detail: Track exact field-level changes for clinical accountability.
+- Data Encryption: AES-256 encryption logic for local PII (Patient Identifiable Info).
+
+------------------------------------------
+Last Updated: 2024-05-22
+Status: Clinical Core Operational (v1.0.0-rc2)

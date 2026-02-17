@@ -1,0 +1,8 @@
+
+{
+  "name": "NexusBiz: Dental Edition",
+  "description": "A high-performance, professional dental practice management system with Glassmorphism UI, bilingual support (EN/FR), and advanced odontogram mapping.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
