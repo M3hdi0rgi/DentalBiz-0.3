@@ -16,7 +16,7 @@ const ShortcutRow: React.FC<{ keys: string[]; label: string; icon?: React.Elemen
     </div>
     <div className="flex gap-1">
       {keys.map((k, i) => (
-        <kbd key={i} className="min-w-[24px] text-center px-2 py-1 bg-slate-100 dark:bg-slate-800 border-b-2 border-slate-300 dark:border-slate-700 rounded text-[10px] font-black text-slate-600 dark:text-slate-400 uppercase font-mono">
+        <kbd key={i} className="min-w-[24px] text-center px-2 py-1 bg-white dark:bg-slate-800 border-b-2 border-slate-300 dark:border-slate-700 rounded text-[10px] font-black text-slate-600 dark:text-slate-400 uppercase font-mono">
           {k}
         </kbd>
       ))}

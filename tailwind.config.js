@@ -3,7 +3,15 @@ export default {
     darkMode: ["class"],
     content: [
         "./index.html",
-        "./**/*.{js,ts,jsx,tsx}",
+        "./*.{js,ts,jsx,tsx}",
+        "./components/**/*.{js,ts,jsx,tsx}",
+        "./context/**/*.{js,ts,jsx,tsx}",
+        "./database/**/*.{js,ts,jsx,tsx}",
+        "./hooks/**/*.{js,ts,jsx,tsx}",
+        "./lib/**/*.{js,ts,jsx,tsx}",
+        "./locales/**/*.{js,ts,jsx,tsx}",
+        "./services/**/*.{js,ts,jsx,tsx}",
+        "./utils/**/*.{js,ts,jsx,tsx}"
     ],
     theme: {
         container: {
@@ -55,7 +63,7 @@ export default {
                 sm: "calc(var(--radius) - 4px)",
             },
             fontFamily: {
-                sans: ["Inter", "sans-serif"],
+                sans: ["Inter", "Segoe UI Variable", "Segoe UI", "sans-serif"],
             },
             keyframes: {
                 "accordion-down": {

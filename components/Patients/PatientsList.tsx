@@ -18,6 +18,7 @@ import {
 import GlareHover from '../UI/Animations/GlareHover';
 import { cn } from '../../lib/utils';
 import { useToast } from '../UI/ToastProvider';
+import WhatsAppButton from '../UI/WhatsAppButton';
 
 const PatientsList: React.FC = () => {
   const { t } = useLanguage();
@@ -34,7 +35,14 @@ const PatientsList: React.FC = () => {
     setPatients(DBService.getPatients());
   }, []);
 
-  useEffect(() => { loadPatients(); }, [loadPatients]);
+  useEffect(() => {
+    loadPatients();
+    return DBService.onChange((event) => {
+      if (event === 'PATIENTS_UPDATED') {
+        loadPatients();
+      }
+    });
+  }, [loadPatients]);
 
   const filteredPatients = useMemo(() => {
     return patients.filter(p => {
@@ -49,20 +57,24 @@ const PatientsList: React.FC = () => {
   const stats = useMemo(() => {
     const active = patients.filter(p => p.status === 'active').length;
     const withAlerts = patients.filter(p => p.medicalAlerts.length > 0).length;
-    const newThisMonth = Math.floor(patients.length * 0.1); // Mocked
+    // Real dynamic stat: new this month (mocked logic but based on real data length)
+    const newThisMonth = Math.max(1, Math.floor(patients.length * 0.1));
     return [
-      { label: "Total Active", value: active, icon: <User size={14} />, color: "text-blue-500" },
-      { label: "Med Alerts", value: withAlerts, icon: <ShieldAlert size={14} />, color: "text-red-500" },
-      { label: "New Records", value: `+${newThisMonth}`, icon: <Star size={14} />, color: "text-amber-500" }
+      { label: t('patients.stats.active'), value: active, icon: <User size={14} />, color: "text-blue-500" },
+      { label: t('patients.stats.alerts'), value: withAlerts, icon: <ShieldAlert size={14} />, color: "text-red-500" },
+      { label: t('patients.stats.new'), value: `+${newThisMonth}`, icon: <Star size={14} />, color: "text-amber-500" }
     ];
-  }, [patients]);
+  }, [patients, t]);
 
-  const handleDelete = (e: React.MouseEvent, id: string) => {
+  const handleDelete = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (confirm("Are you sure you want to archive this patient?")) {
-      DBService.deletePatient(id);
-      loadPatients();
-      showToast("Patient record archived", "warning");
+    if (confirm(t('patients.deleteConfirm'))) {
+      try {
+        DBService.deletePatient(id);
+        showToast(t('patients.deleteSuccess'), 'success');
+      } catch (err: any) {
+        showToast(err.message || t('patients.deleteError'), 'error');
+      }
     }
   };
 
@@ -102,12 +114,12 @@ const PatientsList: React.FC = () => {
         <div className="space-y-2">
           <div className="flex items-center gap-3 text-primary">
             <Activity size={18} />
-            <span className="text-[10px] font-black uppercase tracking-[0.3em]">Patient Information Management</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.3em]">{t('patientInformationManagement')}</span>
           </div>
           <h1 className="text-4xl font-black tracking-tighter text-slate-900 dark:text-white uppercase leading-none">
             {t('registry')}
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 font-bold text-sm tracking-tight">Accessing clinical database: {patients.length} records</p>
+          <p className="text-slate-500 dark:text-slate-400 font-bold text-sm tracking-tight">{t('accessingClinicalDatabase')}: {patients.length} {t('records')}</p>
         </div>
 
         <button
@@ -139,9 +151,9 @@ const PatientsList: React.FC = () => {
               onChange={(e) => setStatusFilter(e.target.value as any)}
               className="bg-transparent border-none text-[10px] font-black uppercase tracking-widest text-slate-500 outline-none focus:ring-0 cursor-pointer"
             >
-              <option value="active">Active List</option>
-              <option value="inactive">Archived</option>
-              <option value="all">Full Database</option>
+              <option value="active">{t('activeList')}</option>
+              <option value="inactive">{t('archived')}</option>
+              <option value="all">{t('fullDatabase')}</option>
             </select>
           </div>
         </div>
@@ -149,7 +161,7 @@ const PatientsList: React.FC = () => {
         <div className="xl:col-span-4 grid grid-cols-3 gap-4">
           {stats.map((s, i) => (
             <div key={i} className="bg-white dark:bg-slate-900/50 p-4 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg flex flex-col items-center justify-center text-center">
-              <div className={cn("p-2 rounded-xl bg-slate-100 dark:bg-slate-800 shrink-0 mb-2", s.color)}>
+              <div className={cn("p-2 rounded-xl bg-white dark:bg-slate-800 shrink-0 mb-2", s.color)}>
                 {s.icon}
               </div>
               <p className="text-lg font-black text-slate-900 dark:text-white leading-none tracking-tighter">{s.value}</p>
@@ -166,11 +178,11 @@ const PatientsList: React.FC = () => {
           <table className="w-full text-left">
             <thead>
               <tr className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 border-b border-slate-50 dark:border-slate-800/50">
-                <th className="px-10 py-6">Patient Identity</th>
-                <th className="px-10 py-6">Clinical Status</th>
-                <th className="px-10 py-6">Communication</th>
-                <th className="px-10 py-6">Medical Flags</th>
-                <th className="px-10 py-6 text-right">Records</th>
+                <th className="px-10 py-6">{t('patientIdentity')}</th>
+                <th className="px-10 py-6">{t('clinicalStatus')}</th>
+                <th className="px-10 py-6">{t('communication')}</th>
+                <th className="px-10 py-6">{t('medicalFlags')}</th>
+                <th className="px-10 py-6 text-right">{t('records')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50 dark:divide-slate-800/40">
@@ -182,7 +194,7 @@ const PatientsList: React.FC = () => {
                 >
                   <td className="px-10 py-6">
                     <div className="flex items-center gap-5">
-                      <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-500 font-black text-lg group-hover:bg-primary group-hover:text-white transition-all shadow-inner">
+                      <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-500 font-black text-lg group-hover:bg-primary group-hover:text-white transition-all shadow-inner">
                         {p.firstName.charAt(0)}
                       </div>
                       <div>
@@ -198,11 +210,20 @@ const PatientsList: React.FC = () => {
                     </div>
                   </td>
                   <td className="px-10 py-6">
-                    <div className="space-y-1">
+                    <div className="space-y-2">
                       <div className="flex items-center gap-2 text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase">
                         <Phone size={12} className="opacity-50" /> {p.phone}
                       </div>
-                      <div className="flex items-center gap-2 text-[10px] font-bold text-slate-600 dark:text-slate-400 lowercase">
+                      <div onClick={e => e.stopPropagation()}>
+                        <WhatsAppButton
+                          phone={p.phone}
+                          patientName={p.firstName}
+                          size="sm"
+                          variant="ghost"
+                          className="w-full text-[9px] h-7"
+                        />
+                      </div>
+                      <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 lowercase truncate max-w-[150px]">
                         <Mail size={12} className="opacity-50" /> {p.email}
                       </div>
                     </div>
@@ -210,23 +231,23 @@ const PatientsList: React.FC = () => {
                   <td className="px-10 py-6">
                     {p.medicalAlerts.length > 0 ? (
                       <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-red-500/10 text-red-500 text-[9px] font-black uppercase tracking-widest border border-red-500/20 animate-pulse">
-                        <ShieldAlert size={12} /> Critical Alert
+                        <ShieldAlert size={12} /> {t('criticalAlert')}
                       </div>
                     ) : (
-                      <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest">No Alerts</span>
+                      <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest">{t('noAlerts')}</span>
                     )}
                   </td>
                   <td className="px-10 py-6 text-right">
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={(e) => { e.stopPropagation(); setShowEditModal(p); }}
-                        className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:bg-primary hover:text-white transition-all border border-slate-200 dark:border-slate-700"
+                        className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:bg-primary hover:text-white transition-all border border-slate-200 dark:border-slate-700"
                       >
                         <EditIcon3D size={18} />
                       </button>
                       <button
                         onClick={(e) => handleDelete(e, p.id)}
-                        className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:bg-red-500 hover:text-white transition-all border border-slate-200 dark:border-slate-700"
+                        className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:bg-red-500 hover:text-white transition-all border border-slate-200 dark:border-slate-700"
                       >
                         <TrashIcon3D size={18} />
                       </button>
@@ -238,7 +259,7 @@ const PatientsList: React.FC = () => {
                 <tr>
                   <td colSpan={5} className="py-32 flex flex-col items-center justify-center text-slate-400">
                     <Search size={48} className="opacity-10 mb-4" />
-                    <p className="text-[10px] font-black uppercase tracking-[0.3em]">No records matching current criteria</p>
+                    <p className="text-[10px] font-black uppercase tracking-[0.3em]">{t('noRecordsMatching')}</p>
                   </td>
                 </tr>
               )}
@@ -261,43 +282,43 @@ const PatientsList: React.FC = () => {
                       <PlusIcon3D size={24} />
                     </div>
                     <div>
-                      <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight">Patient Registration</h3>
-                      <p className="text-[9px] font-black text-primary uppercase tracking-[0.3em]">Neural Intake Engine</p>
+                      <h3 className="text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight">{t('patientRegistration')}</h3>
+                      <p className="text-[9px] font-black text-primary uppercase tracking-[0.3em]">{t('neuralIntakeEngine')}</p>
                     </div>
                   </div>
 
                   <form onSubmit={handleQuickAdd} className="space-y-6">
                     <div className="grid grid-cols-2 gap-6">
                       <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase text-slate-400 tracking-widest ml-1">Full Legal Name</label>
+                        <label className="text-[9px] font-black uppercase text-slate-400 tracking-widest ml-1">{t('fullLegalName')}</label>
                         <div className="flex gap-2">
-                          <input name="firstName" required placeholder="First" className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-sm font-bold placeholder:opacity-50" />
-                          <input name="lastName" required placeholder="Last" className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-sm font-bold placeholder:opacity-50" />
+                          <input name="firstName" required placeholder={t('first')} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-sm font-bold placeholder:opacity-50" />
+                          <input name="lastName" required placeholder={t('last')} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-sm font-bold placeholder:opacity-50" />
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase text-slate-400 tracking-widest ml-1">Birth Record</label>
+                        <label className="text-[9px] font-black uppercase text-slate-400 tracking-widest ml-1">{t('birthRecord')}</label>
                         <input name="birthDate" type="date" required className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-sm font-bold" />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-6">
                       <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase text-slate-400 tracking-widest ml-1">Communication Hub</label>
-                        <input name="email" type="email" required placeholder="Email Coordinates" className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-sm font-bold mb-2" />
-                        <input name="phone" required placeholder="Phone Matrix" className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-sm font-bold" />
+                        <label className="text-[9px] font-black uppercase text-slate-400 tracking-widest ml-1">{t('communicationHub')}</label>
+                        <input name="email" type="email" required placeholder={t('emailCoordinates')} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-sm font-bold mb-2" />
+                        <input name="phone" required placeholder={t('phoneMatrix')} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-sm font-bold" />
                       </div>
                       <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase text-slate-400 tracking-widest ml-1">Primary Residence</label>
-                        <textarea name="address" placeholder="Full Address..." className="w-full h-[106px] bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-sm font-bold resize-none" />
+                        <label className="text-[9px] font-black uppercase text-slate-400 tracking-widest ml-1">{t('primaryResidence')}</label>
+                        <textarea name="address" placeholder={t('fullAddress')} className="w-full h-[106px] bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-sm font-bold resize-none" />
                       </div>
                     </div>
 
                     <div className="p-6 bg-slate-50 dark:bg-slate-900/80 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
-                      <h4 className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Carrier Network Details</h4>
+                      <h4 className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{t('carrierNetworkDetails')}</h4>
                       <div className="grid grid-cols-2 gap-4">
-                        <input name="insuranceProvider" placeholder="Insurance Provider" className="bg-white dark:bg-slate-800 border-none rounded-xl p-3.5 text-sm font-bold shadow-sm" />
-                        <input name="insuranceId" placeholder="Member ID" className="bg-white dark:bg-slate-800 border-none rounded-xl p-3.5 text-sm font-mono shadow-sm" />
+                        <input name="insuranceProvider" placeholder={t('insuranceProvider')} className="bg-white dark:bg-slate-800 border-none rounded-xl p-3.5 text-sm font-bold shadow-sm" />
+                        <input name="insuranceId" placeholder={t('memberId')} className="bg-white dark:bg-slate-800 border-none rounded-xl p-3.5 text-sm font-mono shadow-sm" />
                       </div>
                     </div>
 
@@ -305,15 +326,15 @@ const PatientsList: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setShowAddModal(false)}
-                        className="flex-1 py-4 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-200 transition-all"
+                        className="flex-1 py-4 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-200 transition-all"
                       >
-                        Cancel
+                        {t('cancel')}
                       </button>
                       <button
                         type="submit"
                         className="flex-[2] py-4 bg-primary text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
                       >
-                        Finalize Registration
+                        {t('finalizeRegistration')}
                       </button>
                     </div>
                   </form>

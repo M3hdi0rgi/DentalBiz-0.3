@@ -48,7 +48,7 @@ const PerioToothColumn: React.FC<PerioToothRowProps> = ({ tooth, historicalTooth
                 }
             }}
             className={`w-7 h-7 text-center text-[11px] font-black border rounded-sm outline-none transition-all ${
-              isExtracted ? 'bg-slate-100 text-slate-300 cursor-not-allowed' :
+              isExtracted ? 'bg-white text-slate-300 cursor-not-allowed' :
               isDeep 
                 ? 'bg-red-500/10 border-red-500 text-red-600' 
                 : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:border-[#0078d4] focus:ring-1 focus:ring-[#0078d4]'
@@ -210,7 +210,7 @@ const PerioCharting: React.FC<{ patientId: string }> = ({ patientId }) => {
 
         <div className="flex items-center gap-4">
            {history.length > 0 && (
-             <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-sm border border-slate-200 dark:border-slate-700">
+             <div className="flex items-center gap-2 bg-white dark:bg-slate-800 p-1 rounded-sm border border-slate-200 dark:border-slate-700">
                 <button 
                   onClick={() => setShowComparison(!showComparison)}
                   className={`px-3 py-1.5 text-[9px] font-black uppercase tracking-widest rounded-sm transition-all ${showComparison ? 'bg-[#0078d4] text-white shadow-lg' : 'text-slate-500 hover:text-slate-900'}`}

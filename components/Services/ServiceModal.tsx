@@ -152,7 +152,7 @@ const ServiceModal: React.FC<ServiceModalProps> = ({ service, onClose, onSave })
             <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Assigned Providers</label>
             <div className="p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm grid grid-cols-2 gap-2">
               {doctors.map(doc => (
-                <label key={doc.id} className="flex items-center gap-3 p-2 rounded-sm hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                <label key={doc.id} className="flex items-center gap-3 p-2 rounded-sm hover:bg-white dark:hover:bg-slate-800 cursor-pointer">
                   <input 
                     type="checkbox" 
                     checked={formData.assignedDoctorIds?.includes(doc.id)}

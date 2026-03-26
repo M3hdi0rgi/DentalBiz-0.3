@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, User, ShieldCheck, ArrowRight, X, Command } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useLanguage } from '../../hooks/useLanguage';
 import { DBService } from '../../services/db';
 import { Patient, Staff } from '../../types';
 
@@ -12,6 +13,7 @@ interface OmniSearchProps {
 }
 
 const OmniSearch: React.FC<OmniSearchProps> = ({ isOpen, onClose }) => {
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<{ patients: Patient[], staff: Staff[] }>({ patients: [], staff: [] });
   const navigate = useNavigate();
@@ -31,10 +33,10 @@ const OmniSearch: React.FC<OmniSearchProps> = ({ isOpen, onClose }) => {
       return;
     }
 
-    const patients = DBService.getPatients().filter(p => 
+    const patients = DBService.getPatients().filter(p =>
       `${p.firstName} ${p.lastName}`.toLowerCase().includes(query.toLowerCase())
     ).slice(0, 5);
-    
+
     const staff = DBService.getStaff().filter(s => s.name.toLowerCase().includes(query.toLowerCase()));
 
     setResults({ patients, staff });
@@ -49,12 +51,12 @@ const OmniSearch: React.FC<OmniSearchProps> = ({ isOpen, onClose }) => {
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-[1000] flex items-start justify-center pt-24 px-4">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="absolute inset-0 bg-slate-950/60"
             onClick={onClose}
           />
-          <motion.div 
+          <motion.div
             initial={{ scale: 0.95, opacity: 0, y: -20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.95, opacity: 0, y: -20 }}
@@ -62,16 +64,16 @@ const OmniSearch: React.FC<OmniSearchProps> = ({ isOpen, onClose }) => {
           >
             <div className="p-6 flex items-center gap-4 border-b border-slate-200 dark:border-slate-800">
               <Search className="text-blue-500" size={24} />
-              <input 
+              <input
                 ref={inputRef}
                 type="text"
-                placeholder="Search for patients, records, or staff..."
+                placeholder={t('omniSearchPlaceholder')}
                 className="bg-transparent border-none outline-none text-xl w-full text-slate-900 dark:text-white placeholder-slate-500"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Escape' && onClose()}
               />
-              <div className="flex items-center gap-1 px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-[10px] text-slate-500 font-black">
+              <div className="flex items-center gap-1 px-2 py-1 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 text-[10px] text-slate-500 font-black">
                 ESC
               </div>
             </div>
@@ -79,18 +81,17 @@ const OmniSearch: React.FC<OmniSearchProps> = ({ isOpen, onClose }) => {
             <div className="max-h-[60vh] overflow-y-auto p-4 custom-scrollbar">
               {query.length === 0 ? (
                 <div className="py-12 text-center space-y-2">
-                  <Command className="mx-auto text-slate-300 dark:text-slate-700" size={48} />
-                  <p className="text-slate-600 dark:text-slate-400 font-bold">Search anything in NexusBiz</p>
-                  <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest">Patients • Appointments • Medical Notes</p>
+                  <p className="text-slate-600 dark:text-slate-400 font-bold">{t('searchAnything')}</p>
+                  <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest">{t('searchCategories')}</p>
                 </div>
               ) : (
                 <div className="space-y-6">
                   {results.patients.length > 0 && (
                     <section>
-                      <h3 className="px-4 text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">Patients</h3>
+                      <h3 className="px-4 text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">{t('patients')}</h3>
                       <div className="space-y-1">
                         {results.patients.map(p => (
-                          <button 
+                          <button
                             key={p.id}
                             onClick={() => handleSelect(`/patients/${p.id}`)}
                             className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all text-left group"
@@ -101,7 +102,7 @@ const OmniSearch: React.FC<OmniSearchProps> = ({ isOpen, onClose }) => {
                               </div>
                               <div>
                                 <p className="font-bold text-sm text-slate-800 dark:text-slate-200">{p.firstName} {p.lastName}</p>
-                                <p className="text-[10px] text-slate-500 font-black uppercase">Patient ID: #PAT-{p.id}</p>
+                                <p className="text-[10px] text-slate-500 font-black uppercase">{t('patientIdLabel')}: #PAT-{p.id}</p>
                               </div>
                             </div>
                             <ArrowRight size={14} className="text-slate-400 group-hover:text-blue-400 group-hover:translate-x-1 transition-all" />
@@ -113,10 +114,10 @@ const OmniSearch: React.FC<OmniSearchProps> = ({ isOpen, onClose }) => {
 
                   {results.staff.length > 0 && (
                     <section>
-                      <h3 className="px-4 text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">Staff Members</h3>
+                      <h3 className="px-4 text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">{t('staffMembers')}</h3>
                       <div className="space-y-1">
                         {results.staff.map(s => (
-                          <button 
+                          <button
                             key={s.id}
                             onClick={() => handleSelect(`/staff`)}
                             className="w-full flex items-center justify-between p-4 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all text-left group"
@@ -138,15 +139,15 @@ const OmniSearch: React.FC<OmniSearchProps> = ({ isOpen, onClose }) => {
                   )}
 
                   {results.patients.length === 0 && results.staff.length === 0 && (
-                    <div className="py-12 text-center text-slate-500 font-bold">No results found for "{query}"</div>
+                    <div className="py-12 text-center text-slate-500 font-bold">{t('noResultsFound')} "{query}"</div>
                   )}
                 </div>
               )}
             </div>
-            
+
             <div className="p-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-800 flex items-center gap-6 text-[10px] font-black uppercase tracking-widest text-slate-500">
-              <span className="flex items-center gap-2"><kbd className="bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700">ENTER</kbd> Select</span>
-              <span className="flex items-center gap-2"><kbd className="bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700">↑↓</kbd> Navigate</span>
+              <span className="flex items-center gap-2"><kbd className="bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700">ENTER</kbd> {t('select')}</span>
+              <span className="flex items-center gap-2"><kbd className="bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700">↑↓</kbd> {t('navigateSearch')}</span>
             </div>
           </motion.div>
         </div>

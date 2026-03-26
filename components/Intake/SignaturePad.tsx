@@ -91,7 +91,7 @@ const SignaturePad: React.FC<SignaturePadProps> = ({ onSave }) => {
           <button 
             type="button"
             onClick={clear} 
-            className="p-2 bg-slate-100 dark:bg-slate-800 rounded-sm text-slate-500 hover:text-red-500 border border-slate-200 dark:border-slate-700 transition-colors"
+            className="p-2 bg-white dark:bg-slate-800 rounded-sm text-slate-500 hover:text-red-500 border border-slate-200 dark:border-slate-700 transition-colors"
           >
             <Eraser size={18} />
           </button>

@@ -18,6 +18,7 @@ const Chairside: React.FC = () => {
   const [postOpContext, setPostOpContext] = useState<{ patientName: string, patientId: string, doctorId: string } | null>(null);
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { t } = useLanguage();
 
   const refreshChairside = () => {
     const allApts = DBService.getAppointments();
@@ -166,19 +167,19 @@ const Chairside: React.FC = () => {
       <header className="medical-instrument-panel p-8 border-t-4 border-t-red-500 rounded-xl shadow-2xl">
         <h1 className="text-3xl font-black tracking-tight flex items-center gap-4 uppercase">
           <Armchair className="text-red-500" size={32} />
-          Chairside Module
+          {t('chairsideModule')}
         </h1>
-        <p className="text-slate-500 mt-2 font-black uppercase text-[10px] tracking-[0.4em]">Active clinical encounters and patient flow.</p>
+        <p className="text-slate-500 mt-2 font-black uppercase text-[10px] tracking-[0.4em]">{t('clinicalEncountersFlow')}</p>
       </header>
 
       {/* Waiting Room Section */}
       <section className="space-y-4">
         <h3 className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
-          <Clock size={14} /> Waiting Room Queue ({waitingRoom.length})
+          <Clock size={14} /> {t('waitingRoomQueue')} ({waitingRoom.length})
         </h3>
         {waitingRoom.length === 0 ? (
           <div className="p-6 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-sm text-center">
-            <p className="text-xs text-slate-400 font-bold uppercase">No patients currently waiting.</p>
+            <p className="text-xs text-slate-400 font-bold uppercase">{t('noPatientsWaiting')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -197,7 +198,7 @@ const Chairside: React.FC = () => {
                   onClick={() => pullToChair(apt)}
                   className="px-6 py-3 bg-emerald-600 text-white rounded-lg text-[10px] font-black uppercase flex items-center gap-2 shadow-xl hover:brightness-110 transition-all"
                 >
-                  <ArrowDownCircle size={16} /> Pull to Chair
+                  <ArrowDownCircle size={16} /> {t('pullToChair')}
                 </button>
               </div>
             ))}
@@ -208,14 +209,14 @@ const Chairside: React.FC = () => {
       {/* Active Operatories */}
       <section className="space-y-4">
         <h3 className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2">
-          <Armchair size={14} /> Active Operatories ({inChair.length})
+          <Armchair size={14} /> {t('activeOperatories')} ({inChair.length})
         </h3>
 
         {inChair.length === 0 ? (
           <div className="text-center py-16 medical-instrument-panel rounded-xl shadow-xl">
             <Armchair size={48} className="mx-auto text-slate-300 mb-6" />
-            <p className="font-black text-slate-500 uppercase tracking-widest">All operatories are clear.</p>
-            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-2">Pull a patient from the waiting list to begin.</p>
+            <p className="font-black text-slate-500 uppercase tracking-widest">{t('allOperatoriesClear')}</p>
+            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-2">{t('pullPatientToBegin')}</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -236,10 +237,10 @@ const Chairside: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-8">
                     <div className="text-right">
-                      <p className="text-[10px] font-black uppercase text-slate-400">Session Started</p>
+                      <p className="text-[10px] font-black uppercase text-slate-400">{t('sessionStarted')}</p>
                       <p className="font-mono font-bold text-red-600">{new Date(apt.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                     </div>
-                    <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center">
                       <ChevronRight className="text-slate-400" size={16} />
                     </div>
                   </div>
@@ -258,8 +259,8 @@ const Chairside: React.FC = () => {
               <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
                 <CheckCircle size={32} />
               </div>
-              <h3 className="text-xl font-black uppercase tracking-tight">Session Closed</h3>
-              <p className="text-sm text-slate-500 mt-2 font-medium">Record for {postOpContext.patientName} updated successfully.</p>
+              <h3 className="text-xl font-black uppercase tracking-tight">{t('sessionClosed')}</h3>
+              <p className="text-sm text-slate-500 mt-2 font-medium">{t('recordUpdatedSuccess')}.</p>
               <div className="mt-8 flex gap-4">
                 <button
                   onClick={() => {
@@ -269,10 +270,10 @@ const Chairside: React.FC = () => {
                   }}
                   className="flex-1 py-4 bg-[#0078d4] text-white rounded-sm font-black text-xs uppercase tracking-widest shadow-xl flex items-center justify-center gap-2"
                 >
-                  <Calendar size={16} /> Schedule Next
+                  <Calendar size={16} /> {t('scheduleNext')}
                 </button>
-                <button onClick={() => setPostOpContext(null)} className="flex-1 py-4 bg-slate-100 dark:bg-slate-800 text-slate-500 rounded-sm font-black text-xs uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700">
-                  Return to List
+                <button onClick={() => setPostOpContext(null)} className="flex-1 py-4 bg-white dark:bg-slate-800 text-slate-500 rounded-sm font-black text-xs uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700">
+                  {t('returnToList')}
                 </button>
               </div>
             </motion.div>

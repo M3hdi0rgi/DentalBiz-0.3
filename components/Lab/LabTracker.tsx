@@ -63,7 +63,7 @@ const LabTracker: React.FC = () => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'ready': return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800';
-      case 'delivered': return 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700';
+      case 'delivered': return 'bg-white text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700';
       case 'production': return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800';
       case 'shipped': return 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/20 dark:text-purple-400 dark:border-purple-800';
       default: return 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800';
@@ -162,7 +162,7 @@ const LabTracker: React.FC = () => {
                       <td className="px-8 py-6">
                         <p className="font-bold flex items-center gap-2 uppercase"><Building size={12} className="text-slate-400" /> {item.labName}</p>
                         <div className="flex items-center gap-2 mt-2">
-                          {item.shade && <span className="text-[9px] font-black uppercase bg-slate-100 dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">Shade: {item.shade}</span>}
+                          {item.shade && <span className="text-[9px] font-black uppercase bg-white dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">Shade: {item.shade}</span>}
                           {item.instructions && <span className="text-[9px] font-black uppercase text-slate-400 italic">Has Instructions</span>}
                         </div>
                       </td>
@@ -243,7 +243,7 @@ const LabTracker: React.FC = () => {
                   <div className="w-12 h-12 bg-blue-600/10 text-blue-600 flex items-center justify-center rounded-sm font-black text-xl border border-blue-600/20">
                     {lab.name.charAt(0)}
                   </div>
-                  <span className={`px-2 py-1 rounded-sm text-[8px] font-black uppercase ${lab.status === 'active' ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-500'}`}>
+                  <span className={`px-2 py-1 rounded-sm text-[8px] font-black uppercase ${lab.status === 'active' ? 'bg-emerald-100 text-emerald-600' : 'bg-white text-slate-500'}`}>
                     {lab.status}
                   </span>
                 </div>
@@ -275,7 +275,7 @@ const LabTracker: React.FC = () => {
             onClick={() => setShowAddLabModal(true)}
             className="win-card border-2 border-dashed border-slate-200 dark:border-slate-800 p-12 text-center hover:border-blue-500 hover:bg-slate-50 dark:hover:bg-slate-900/40 group transition-all h-full min-h-[400px] flex flex-col items-center justify-center"
           >
-            <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+            <div className="w-16 h-16 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
               <Plus className="text-slate-400 group-hover:text-blue-500" size={32} />
             </div>
             <h4 className="font-black text-lg uppercase tracking-tight mb-2">Partner with Laboratory</h4>

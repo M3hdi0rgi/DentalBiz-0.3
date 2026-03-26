@@ -174,7 +174,7 @@ const LabRequisitionForm: React.FC<LabRequisitionFormProps> = ({ patient, onSave
                     <button
                         type="button"
                         onClick={onCancel}
-                        className="px-6 py-2.5 text-[11px] font-black uppercase text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-sm transition-all"
+                        className="px-6 py-2.5 text-[11px] font-black uppercase text-slate-500 hover:bg-white dark:hover:bg-slate-800 rounded-sm transition-all"
                     >
                         Cancel
                     </button>

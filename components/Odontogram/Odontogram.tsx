@@ -160,7 +160,7 @@ const Odontogram: React.FC<{ patientId: string }> = ({ patientId }) => {
         {/* Top Toolbar */}
         <div className="flex flex-col xl:flex-row justify-between p-3 bg-white dark:bg-[#1e1e1e] border border-slate-200 dark:border-slate-800 rounded-sm shadow-sm gap-4 items-center">
             <div className="flex items-center gap-4">
-                <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-sm border dark:border-slate-700">
+                <div className="flex bg-white dark:bg-slate-800 p-1 rounded-sm border dark:border-slate-700">
                     <button onClick={() => setDentitionType('adult')} className={`px-4 py-1.5 text-[10px] font-black uppercase rounded-sm flex items-center gap-2 ${dentitionType === 'adult' ? 'bg-white dark:bg-slate-700 text-[#0078d4] shadow-sm' : 'text-slate-500'}`}>
                         <User size={12}/> Perm
                     </button>
@@ -171,7 +171,7 @@ const Odontogram: React.FC<{ patientId: string }> = ({ patientId }) => {
                 <div className="w-px h-8 bg-slate-200 dark:bg-slate-700" />
                 <button 
                     onClick={() => setNumberingSystem(prev => prev === 'universal' ? 'fdi' : 'universal')}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-sm hover:bg-slate-100 dark:hover:bg-slate-800 text-[10px] font-black uppercase text-slate-600 dark:text-slate-300"
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-sm hover:bg-white dark:hover:bg-slate-800 text-[10px] font-black uppercase text-slate-600 dark:text-slate-300"
                 >
                     <Globe size={14} className="text-[#0078d4]" />
                     {numberingSystem === 'universal' ? 'Universal (1-32)' : 'FDI (ISO 3950)'}
@@ -213,8 +213,8 @@ const Odontogram: React.FC<{ patientId: string }> = ({ patientId }) => {
             </div>
         </div>
 
-        {/* Chart Area */}
-        <div className="flex-1 bg-slate-50 dark:bg-[#111] p-8 rounded-sm border border-slate-200 dark:border-slate-800 relative overflow-hidden shadow-inner flex flex-col justify-center gap-12 select-none">
+        {/* Chart Area - Forced Dark Mode for X-Ray Contrast */}
+        <div className="dark flex-1 bg-[#0a0f1c] p-8 rounded-sm border border-slate-800 relative overflow-hidden shadow-inner flex flex-col justify-center gap-12 select-none">
             
             {/* Upper Arch */}
             <div className="flex justify-center gap-1 xl:gap-2">
@@ -294,7 +294,7 @@ const Odontogram: React.FC<{ patientId: string }> = ({ patientId }) => {
                     <div className="flex items-center gap-6">
                         <div className="flex -space-x-2">
                             {selectedTeeth.slice(0,5).map(id => (
-                                <div key={id} className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 border-2 border-white dark:border-slate-700 flex items-center justify-center text-[10px] font-bold text-slate-600 dark:text-slate-300 shadow-sm">
+                                <div key={id} className="w-8 h-8 rounded-full bg-white dark:bg-slate-800 border-2 border-white dark:border-slate-700 flex items-center justify-center text-[10px] font-bold text-slate-600 dark:text-slate-300 shadow-sm">
                                     {getDisplayNumber(id)}
                                 </div>
                             ))}

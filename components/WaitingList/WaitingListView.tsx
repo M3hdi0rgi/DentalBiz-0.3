@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { DBService } from '../../services/db';
 import { Patient, Doctor, Appointment } from '../../types';
 import { Clock, MessageCircle, Calendar } from 'lucide-react';
-import { GoogleCalendarService } from '../../services/googleCalendar';
+import { WhatsAppService } from '../../services/whatsapp';
 
 const WaitingListView: React.FC = () => {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -34,9 +34,9 @@ const WaitingListView: React.FC = () => {
     switch (status) {
       case 'CONFIRMED': return 'bg-emerald-100 text-emerald-600 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800';
       case 'UNCONFIRMED': return 'bg-amber-100 text-amber-600 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800';
-      case 'PENDING': return 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700';
+      case 'PENDING': return 'bg-white text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700';
       case 'ARRIVED': return 'bg-blue-100 text-blue-600 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800';
-      default: return 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700';
+      default: return 'bg-white text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700';
     }
   };
 
@@ -44,11 +44,11 @@ const WaitingListView: React.FC = () => {
     const patient = patients.find(p => p.id === apt.patientId);
     if (!patient) return;
 
-    GoogleCalendarService.triggerWhatsAppReminder({
-      patientName: patient.firstName,
-      phone: patient.phone,
-      startTime: apt.startTime
-    }, 'en'); // Language should be dynamic in a real app
+    WhatsAppService.triggerReminder(
+      patient.firstName,
+      patient.phone,
+      apt.startTime
+    );
   };
 
   return (

@@ -1,0 +1,1 @@
+﻿services/schedulingOrchestrator.ts(43,29): error TS2339: Property 'sendWaitingListOffer' does not exist on type 'typeof WhatsAppService'.

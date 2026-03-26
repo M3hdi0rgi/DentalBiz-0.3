@@ -40,37 +40,37 @@ const Dashboard: React.FC = () => {
 
   const [openSlots, setOpenSlots] = useState<OpenSlot[]>([]);
   const [welcomePhrase, setWelcomePhrase] = useState('');
-  const [isEditMode, setIsEditMode] = useState(false);
 
-  const [layout, setLayout] = useState<string[]>(() => {
-    const saved = localStorage.getItem('nexus_dash_layout');
-    return saved ? JSON.parse(saved) : ['flow', 'notes', 'risks', 'slots'];
-  });
 
   const [notes, setNotes] = useState(() => {
     return localStorage.getItem('nexus_dash_notes') || "• Remember to check sterilization autoclave\n• Staff meeting at 1PM\n• Follow up with Lab B on Case #102";
   });
 
-  const patients = DBService.getPatients();
-  const appointments = DBService.getAppointments();
-  const billing = DBService.getBillingRecords();
+  const [patients, setPatients] = useState(DBService.getPatients());
+  const [appointments, setAppointments] = useState(DBService.getAppointments());
+  const [billing, setBilling] = useState(DBService.getBillingRecords());
 
   useEffect(() => {
     setWelcomePhrase(WELCOME_PHRASES[Math.floor(Math.random() * WELCOME_PHRASES.length)]);
-    const refreshData = () => {
+
+    const refreshDashboard = () => {
+      setPatients(DBService.getPatients());
+      setAppointments(DBService.getAppointments());
+      setBilling(DBService.getBillingRecords());
       setOpenSlots(DBService.getOpenSlots().slice(0, 3));
     };
-    refreshData();
-    const interval = setInterval(refreshData, 5000);
-    return () => clearInterval(interval);
+
+    refreshDashboard();
+
+    // Listen for any database changes to update the dashboard stats and flow
+    const unsubscribe = DBService.onChange(() => {
+      refreshDashboard();
+    });
+
+    return () => unsubscribe();
   }, []);
 
-  const saveLayout = () => {
-    localStorage.setItem('nexus_dash_layout', JSON.stringify(layout));
-    localStorage.setItem('nexus_dash_notes', notes);
-    setIsEditMode(false);
-    showToast("Dashboard configuration saved.", "success");
-  };
+
 
   const stats = useMemo(() => {
     const todayStr = new Date().toISOString().split('T')[0];
@@ -121,23 +121,7 @@ const Dashboard: React.FC = () => {
           <p className="text-slate-500 dark:text-slate-400 font-bold text-sm tracking-tight">{welcomePhrase}</p>
         </div>
 
-        <div className="flex items-center gap-4">
-          {isEditMode ? (
-            <button
-              onClick={saveLayout}
-              className="px-6 py-3 bg-primary text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-2xl shadow-primary/30 flex items-center gap-2 hover:scale-105 transition-all"
-            >
-              <Check size={14} /> Commit Changes
-            </button>
-          ) : (
-            <button
-              onClick={() => setIsEditMode(true)}
-              className="px-6 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-600 dark:text-slate-300 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-slate-50 transition-all shadow-xl"
-            >
-              <LayoutGrid size={14} /> Adjust Interface
-            </button>
-          )}
-        </div>
+
       </header>
 
       {/* DASHBOARD GRID */}
@@ -183,7 +167,7 @@ const Dashboard: React.FC = () => {
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{activeProvider?.name || 'All Operatories'}</p>
                 </div>
               </div>
-              <button onClick={() => navigate('/calendar')} className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-[10px] font-black uppercase text-slate-600 dark:text-slate-300 hover:bg-primary hover:text-white transition-all shadow-sm">
+              <button onClick={() => navigate('/calendar')} className="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 text-[10px] font-black uppercase text-slate-600 dark:text-slate-300 hover:bg-primary hover:text-white transition-all shadow-sm">
                 {t('viewFull')}
               </button>
             </div>
@@ -215,7 +199,7 @@ const Dashboard: React.FC = () => {
                       </td>
                       <td className="px-10 py-8">
                         <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 font-black uppercase shadow-inner">
+                          <div className="w-10 h-10 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center text-slate-400 font-black uppercase shadow-inner">
                             {apt.patientName.charAt(0)}
                           </div>
                           <div className="text-xs font-black text-slate-800 dark:text-slate-200 uppercase tracking-tight">{apt.patientName}</div>
@@ -233,7 +217,7 @@ const Dashboard: React.FC = () => {
                           apt.status === 'IN_CHAIR' ? "bg-red-500 text-white border-red-400 shadow-lg shadow-red-500/20 animate-pulse" :
                             apt.status === 'ARRIVED' ? "bg-primary text-white border-primary shadow-lg shadow-primary/20" :
                               apt.status === 'COMPLETED' ? "bg-emerald-500 text-white border-emerald-400 shadow-lg shadow-emerald-500/20" :
-                                "bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700"
+                                "bg-white dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700"
                         )}>
                           {apt.status === 'IN_CHAIR' ? <Zap size={10} /> : null}
                           {apt.status}
@@ -346,7 +330,10 @@ const Dashboard: React.FC = () => {
             </div>
             <textarea
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={(e) => {
+                setNotes(e.target.value);
+                localStorage.setItem('nexus_dash_notes', e.target.value);
+              }}
               className="w-full bg-transparent border-none focus:ring-0 text-slate-800 dark:text-slate-100 font-bold text-sm leading-relaxed resize-none h-40 placeholder:text-black/20"
               placeholder="Write something vital..."
             />

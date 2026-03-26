@@ -7,12 +7,13 @@ import {
 } from 'lucide-react';
 import { DBService } from '../../services/db';
 import { Patient } from '../../types';
-import { GoogleCalendarService } from '../../services/googleCalendar';
+import { WhatsAppService } from '../../services/whatsapp';
+import { Language } from '../../types';
 import { useLanguage } from '../../hooks/useLanguage';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const RecallManager: React.FC = () => {
-  const { currentLang } = useLanguage();
+  const { t, currentLang } = useLanguage();
   const [overduePatients, setOverduePatients] = useState<Patient[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -36,11 +37,12 @@ const RecallManager: React.FC = () => {
       const p = overduePatients.find(pat => pat.id === id);
       if (p) {
         // Logic: Open WhatsApp for each (simulated)
-        GoogleCalendarService.triggerWhatsAppReminder({
-          patientName: p.firstName,
-          phone: p.phone,
-          startTime: new Date().toISOString() // Not exact, just triggers the placeholder message
-        }, currentLang as 'en' | 'fr');
+        WhatsAppService.triggerReminder(
+          p.firstName,
+          p.phone,
+          new Date().toISOString(),
+          currentLang as Language
+        );
       }
     });
     setSelectedIds(new Set());
@@ -51,9 +53,9 @@ const RecallManager: React.FC = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-black uppercase tracking-tight flex items-center gap-3">
-            <RefreshCw className="text-[#0078d4]" size={20} /> Hygiene Retention Engine
+            <RefreshCw className="text-[#0078d4]" size={20} /> {t('hygieneRecallEngine')}
           </h2>
-          <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest mt-1">Automatic Hygiene Recall Identification ({'>'} 180 Days)</p>
+          <p className="text-[10px] text-slate-500 font-black uppercase tracking-widest mt-1">{t('recallIdentification')}</p>
         </div>
         <div className="flex gap-3">
           {selectedIds.size > 0 && (
@@ -61,14 +63,14 @@ const RecallManager: React.FC = () => {
               onClick={handleBulkRemind}
               className="px-6 py-2.5 bg-emerald-600 text-white rounded-sm text-[10px] font-black uppercase tracking-widest shadow-xl flex items-center gap-3 hover:bg-emerald-500"
             >
-              <MessageCircle size={16} /> Batch WhatsApp ({selectedIds.size})
+              <MessageCircle size={16} /> {t('batchWhatsappRecall')} ({selectedIds.size})
             </button>
           )}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={14} />
             <input
               type="text"
-              placeholder="Find patient..."
+              placeholder={t('findPatient')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm py-2 pl-9 pr-4 text-xs w-64 outline-none focus:ring-1 focus:ring-blue-500"
@@ -88,10 +90,10 @@ const RecallManager: React.FC = () => {
                   checked={selectedIds.size === filtered.length && filtered.length > 0}
                 />
               </th>
-              <th className="px-8 py-5">Patient Subject</th>
-              <th className="px-8 py-5">Last Operatory Visit</th>
-              <th className="px-8 py-5">Recency Status</th>
-              <th className="px-8 py-5 text-right">Duty Action</th>
+              <th className="px-8 py-5">{t('patientSubject')}</th>
+              <th className="px-8 py-5">{t('lastOperatoryVisit')}</th>
+              <th className="px-8 py-5">{t('recencyStatus')}</th>
+              <th className="px-8 py-5 text-right">{t('dutyAction')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
@@ -111,22 +113,22 @@ const RecallManager: React.FC = () => {
                   </td>
                   <td className="px-8 py-6">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center font-black text-[#0078d4]">{p.firstName[0]}</div>
+                      <div className="w-8 h-8 rounded-full bg-white dark:bg-slate-700 flex items-center justify-center font-black text-[#0078d4]">{p.firstName[0]}</div>
                       <div>
                         <p className="font-black text-slate-900 dark:text-white">{p.firstName} {p.lastName}</p>
                         <p className="text-[9px] text-slate-400 font-bold uppercase">{p.phone}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-8 py-6 font-mono font-black text-slate-500">{p.lastVisit || 'No Prior Records'}</td>
+                  <td className="px-8 py-6 font-mono font-black text-slate-500">{p.lastVisit || t('noRecordsMatching')}</td>
                   <td className="px-8 py-6">
                     <span className={`px-2.5 py-1 rounded-sm text-[9px] font-black uppercase tracking-widest ${severity}`}>
-                      {days === Infinity ? 'Critical Gap' : `${days} Days Overdue`}
+                      {days === Infinity ? t('criticalGap') : `${days} ${t('daysOverdue')}`}
                     </span>
                   </td>
                   <td className="px-8 py-6 text-right">
                     <button
-                      onClick={() => GoogleCalendarService.triggerWhatsAppReminder({ patientName: p.firstName, phone: p.phone, startTime: '' }, currentLang as any)}
+                      onClick={() => WhatsAppService.triggerReminder(p.firstName, p.phone, '', currentLang as Language)}
                       className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-sm transition-all"
                     >
                       <MessageCircle size={16} />
@@ -139,7 +141,7 @@ const RecallManager: React.FC = () => {
               <tr>
                 <td colSpan={5} className="py-20 text-center">
                   <CheckCircle2 size={40} className="mx-auto text-emerald-500 opacity-20 mb-4" />
-                  <p className="text-xs font-black uppercase text-slate-400 tracking-widest">Retention is 100%. No patients are overdue.</p>
+                  <p className="text-xs font-black uppercase text-slate-400 tracking-widest">{t('retentionFull')}</p>
                 </td>
               </tr>
             )}

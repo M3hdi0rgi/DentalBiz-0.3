@@ -91,7 +91,7 @@ const ReportBuilder: React.FC = () => {
                <div className="space-y-8">
                   <h3 className="text-xs font-black uppercase tracking-[0.3em] border-l-4 border-[#0078d4] pl-4 py-1">{t('production')} / {t('provider')}</h3>
                   <table className="w-full text-left text-sm">
-                     <thead className="bg-slate-100 text-[10px] font-black uppercase text-slate-500 tracking-widest border-b border-slate-200">
+                     <thead className="bg-white text-[10px] font-black uppercase text-slate-500 tracking-widest border-b border-slate-200">
                         <tr><th className="px-6 py-4">{t('provider')}</th><th className="px-6 py-4 text-right">{t('production')}</th></tr>
                      </thead>
                      <tbody className="divide-y divide-slate-100 text-xs font-bold">
@@ -104,7 +104,7 @@ const ReportBuilder: React.FC = () => {
                <div className="space-y-8">
                   <h3 className="text-xs font-black uppercase tracking-[0.3em] border-l-4 border-amber-500 pl-4 py-1">{t('agedReceivables')}</h3>
                   <table className="w-full text-left text-sm">
-                     <thead className="bg-slate-100 text-[10px] font-black uppercase text-slate-500 tracking-widest border-b border-slate-200">
+                     <thead className="bg-white text-[10px] font-black uppercase text-slate-500 tracking-widest border-b border-slate-200">
                         <tr><th className="px-6 py-4">Bracket</th><th className="px-6 py-4 text-right">Outstanding Value</th></tr>
                      </thead>
                      <tbody className="divide-y divide-slate-100 text-xs font-bold">

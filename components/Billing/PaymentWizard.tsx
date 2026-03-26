@@ -115,7 +115,7 @@ const PaymentWizard: React.FC<PaymentWizardProps> = ({ invoice, onClose, onCompl
                                     type="number"
                                     value={amount}
                                     onChange={(e) => setAmount(parseFloat(e.target.value) || 0)}
-                                    className="w-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm px-10 py-4 text-xl font-black focus:ring-1 focus:ring-primary outline-none"
+                                    className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm px-10 py-4 text-xl font-black focus:ring-1 focus:ring-primary outline-none"
                                  />
                               </div>
                            </div>

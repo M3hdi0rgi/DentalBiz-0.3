@@ -21,14 +21,20 @@ const Financials: React.FC = () => {
   const [aging, setAging] = useState({ current: 0, thirty: 0, sixty: 0, ninetyPlus: 0 });
 
   useEffect(() => {
-    setAging(DBService.getARAgingReport());
+    const refresh = () => setAging(DBService.getARAgingReport());
+    refresh();
+    return DBService.onChange((event) => {
+      if (['BILLING_UPDATED', 'TRANSACTIONS_UPDATED'].includes(event)) {
+        refresh();
+      }
+    });
   }, []);
 
   const stats = [
     { label: t('grossRevenue'), value: '$142,500', trend: '+12.5%', isUp: true },
-    { label: 'Gap Optimization', value: '94%', trend: '+4.2%', isUp: true },
+    { label: t('gapOptimization'), value: '94%', trend: '+4.2%', isUp: true },
     { label: t('patientAr'), value: `$${Object.values(aging).reduce((a: number, b: number) => a + b, 0).toLocaleString()}`, trend: '-2.4%', isUp: false },
-    { label: 'Dead Time (Hrs)', value: '4.5', trend: '-18.0%', isUp: false },
+    { label: t('deadTime'), value: '4.5', trend: '-18.0%', isUp: false },
   ];
 
   const handleExport = async () => {
@@ -76,7 +82,7 @@ const Financials: React.FC = () => {
               className="px-6 py-4 bg-emerald-600 hover:brightness-110 disabled:opacity-50 transition-all text-[11px] font-black uppercase tracking-widest flex items-center gap-3 shadow-xl shadow-emerald-600/20 text-white rounded-lg"
             >
               {isExporting ? <RefreshCw size={18} className="animate-spin" /> : <FileSpreadsheet size={18} />}
-              {isExporting ? t('loading') : 'Export'}
+              {isExporting ? t('loading') : t('export')}
             </button>
           )}
         </div>
@@ -132,15 +138,15 @@ const Financials: React.FC = () => {
                   </h3>
                   <div className="space-y-6">
                     {[
-                      { label: 'Insurance (Direct)', value: 68, color: 'bg-[#0078d4]' },
-                      { label: 'Patient Co-pay', value: 22, color: 'bg-purple-500' },
+                      { label: t('insuranceDirect'), value: 68, color: 'bg-[#0078d4]' },
+                      { label: t('patientCopay'), value: 22, color: 'bg-purple-500' },
                     ].map((item, i) => (
                       <div key={i}>
                         <div className="flex justify-between text-[10px] font-black uppercase mb-2">
                           <span>{item.label}</span>
                           <span>{item.value}%</span>
                         </div>
-                        <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div className="h-2 w-full bg-white dark:bg-slate-800 rounded-full overflow-hidden">
                           <motion.div initial={{ width: 0 }} animate={{ width: `${item.value}%` }} className={`h-full ${item.color}`} />
                         </div>
                       </div>

@@ -4,7 +4,7 @@
 
 @layer base {
     :root {
-        --background: 210 40% 98%;
+        --background: 210 20% 84%;
         --foreground: 222.2 84% 4.9%;
         --card: 0 0% 100%;
         --card-foreground: 222.2 84% 4.9%;
@@ -20,10 +20,24 @@
         --accent-foreground: 222.2 47.4% 11.2%;
         --destructive: 0 84.2% 60.2%;
         --destructive-foreground: 210 40% 98%;
-        --border: 214.3 31.8% 91.4%;
-        --input: 214.3 31.8% 91.4%;
+        --border: 215 16.3% 46.9%;
+        --input: 215 16.3% 46.9%;
         --ring: 199 89% 48%;
         --radius: 0.75rem;
+
+        /* Windows Accent Colors */
+        --win-accent: #0ea5e9;
+        --win-bg-light: #e2e8f0;
+        --win-surface-light: #ffffff;
+        --win-border-light: #94a3b8;
+        --win-text-light: #1e293b;
+        --win-text-sub: #475569;
+
+        --win-bg-dark: #0f172a;
+        --win-surface-dark: #1e293b;
+        --win-border-dark: #334155;
+        --win-text-dark: #f8fafc;
+        --win-text-sub-dark: #94a3b8;
     }
 
     .dark {
@@ -47,37 +61,401 @@
         --input: 217.2 32.6% 17.5%;
         --ring: 199 89% 48%;
     }
-}
 
-@layer base {
     * {
         @apply border-border;
     }
 
     body {
         @apply bg-background text-foreground;
+        font-family: 'Inter', 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
         font-feature-settings: "rlig" 1, "calt" 1;
+        background: transparent;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        user-select: none;
+    }
+
+    .dark body {
+        background: transparent;
+        color: var(--win-text-dark);
+    }
+
+    /* Windows 11 Style Bloom Background */
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: -100;
+        background:
+            radial-gradient(circle at 15% 50%, rgba(14, 165, 233, 0.08), transparent 30%),
+            radial-gradient(circle at 85% 30%, rgba(14, 116, 144, 0.08), transparent 30%),
+            linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+        background-size: cover;
+    }
+
+    .dark body::before {
+        background:
+            radial-gradient(circle at 15% 50%, rgba(14, 165, 233, 0.05), transparent 30%),
+            radial-gradient(circle at 85% 30%, rgba(14, 116, 144, 0.05), transparent 30%),
+            linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    }
+
+    :focus-visible {
+        @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
     }
 }
 
-.custom-scrollbar::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+@layer components {
+    .app-region-drag {
+        -webkit-app-region: drag;
+    }
+
+    .app-region-no-drag {
+        -webkit-app-region: no-drag;
+    }
+
+    /* Fluent Solid Card */
+    .win-card {
+        background: #ffffff;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        border-radius: 12px;
+        box-shadow:
+            0 10px 25px -5px rgba(15, 23, 42, 0.12),
+            0 8px 10px -6px rgba(15, 23, 42, 0.08),
+            0 0 0 1px rgba(148, 163, 184, 0.15);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .win-card:hover {
+        box-shadow:
+            0 20px 35px -10px rgba(15, 23, 42, 0.18),
+            0 10px 15px -8px rgba(15, 23, 42, 0.12),
+            0 0 0 1.5px rgba(148, 163, 184, 0.4);
+        transform: translateY(-3px);
+    }
+
+    .dark .win-card {
+        background: #1e293b;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        box-shadow:
+            8px 8px 16px rgba(0, 0, 0, 0.5),
+            -4px -4px 12px rgba(255, 255, 255, 0.02);
+    }
+
+    /* Ribbon Design System */
+    .ribbon-group-label {
+        font-size: 9px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: #94a3b8;
+        margin-top: auto;
+        padding-top: 4px;
+        padding-bottom: 2px;
+        text-align: center;
+    }
+
+    .dark .ribbon-group-label {
+        color: var(--win-text-sub-dark);
+    }
+
+    /* Medical Button */
+    .btn-medical {
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #475569;
+        transition: all 0.15s ease-out;
+    }
+
+    .btn-medical:hover {
+        background: #e2e8f0;
+        border-color: #94a3b8;
+        transform: translateY(-1px);
+    }
+
+    .btn-medical:active {
+        background: #cbd5e1;
+        transform: translateY(0);
+    }
+
+    .btn-medical-primary {
+        background: var(--win-accent);
+        color: white;
+        border: 1px solid transparent;
+        box-shadow: 0 2px 4px rgba(14, 165, 233, 0.3);
+    }
+
+    .btn-medical-primary:hover {
+        background: #0284c7;
+        box-shadow: 0 4px 6px rgba(14, 165, 233, 0.4);
+    }
+
+    /* Neumorphic & Soft Medical Instrument */
+    .medical-instrument-panel {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(241, 245, 249, 1) 100%);
+        box-shadow:
+            8px 8px 16px rgba(163, 177, 198, 0.4),
+            -8px -8px 16px rgba(255, 255, 255, 1);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .dark .medical-instrument-panel {
+        background: linear-gradient(135deg, rgba(30, 41, 59, 1) 0%, rgba(15, 23, 42, 1) 100%);
+        box-shadow:
+            10px 10px 20px rgba(0, 0, 0, 0.4),
+            -5px -5px 15px rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .neumorphic-btn {
+        background: #f1f5f9;
+        box-shadow:
+            4px 4px 8px rgba(163, 177, 198, 0.5),
+            -4px -4px 8px rgba(255, 255, 255, 0.8);
+        border-radius: 10px;
+        color: var(--win-text-light);
+        transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .neumorphic-btn:hover {
+        transform: translateY(-2px);
+        box-shadow:
+            6px 6px 12px rgba(163, 177, 198, 0.6),
+            -6px -6px 12px rgba(255, 255, 255, 1);
+    }
+
+    .neumorphic-btn:active,
+    .neumorphic-btn.active {
+        box-shadow:
+            inset 4px 4px 8px rgba(163, 177, 198, 0.6),
+            inset -4px -4px 8px rgba(255, 255, 255, 0.8);
+        transform: translateY(1px);
+    }
+
+    .dark .neumorphic-btn {
+        background: rgba(30, 41, 59, 0.8);
+        box-shadow:
+            5px 5px 10px rgba(0, 0, 0, 0.5),
+            -5px -5px 10px rgba(255, 255, 255, 0.05);
+        color: var(--win-text-dark);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .molded-input {
+        background: #f1f5f9;
+        box-shadow:
+            inset 3px 3px 6px rgba(163, 177, 198, 0.5),
+            inset -3px -3px 6px rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        padding: 12px 16px;
+        transition: all 0.2s ease;
+    }
+
+    .molded-input:focus {
+        box-shadow: inset 3px 3px 6px #94a3b8, inset -3px -3px 6px #ffffff, 0 0 0 2px var(--win-accent);
+        outline: none;
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    .dark .molded-input {
+        background: rgba(15, 23, 42, 0.6);
+        box-shadow: inset 3px 3px 6px rgba(6, 9, 17, 0.8), inset -3px -3px 6px rgba(30, 41, 59, 0.5);
+        color: white;
+    }
+
+    .scandi-border {
+        border: 1px solid rgba(241, 245, 249, 0.5);
+    }
+
+    .dark .scandi-border {
+        border-color: rgba(51, 65, 85, 0.5);
+    }
+
+    /* 3D Icons */
+    .icon-3d {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.9) 0%, rgba(241, 245, 249, 0.8) 100%);
+        box-shadow:
+            2px 2px 4px rgba(0, 0, 0, 0.08),
+            -1px -1px 2px rgba(255, 255, 255, 0.9),
+            inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        transition: all 0.2s ease;
+    }
+
+    .icon-3d-lg {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+        box-shadow:
+            4px 4px 8px rgba(0, 0, 0, 0.1),
+            -2px -2px 4px rgba(255, 255, 255, 1),
+            inset 0 2px 0 rgba(255, 255, 255, 0.5);
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .dark .icon-3d-lg {
+        background: linear-gradient(145deg, #334155 0%, #1e293b 100%);
+        box-shadow:
+            4px 4px 8px rgba(0, 0, 0, 0.4),
+            -2px -2px 4px rgba(255, 255, 255, 0.03);
+    }
+
+    .glass-surface {
+        background: rgba(255, 255, 255, 0.7) !important;
+        backdrop-filter: blur(20px) saturate(140%) !important;
+        -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.4) !important;
+    }
+
+    .dark .glass-surface {
+        background: rgba(15, 23, 42, 0.7) !important;
+        border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    }
+
+    .panel-slide-up {
+        animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
 }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
+@layer utilities {
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.1);
+        border-radius: 20px;
+    }
+
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: rgba(0, 0, 0, 0.2);
+    }
+
+    /* Native Scrollbars */
+    ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border: 3px solid transparent;
+        background-clip: content-box;
+        border-radius: 99px;
+    }
+
+    .dark ::-webkit-scrollbar-thumb {
+        background: #475569;
+        border: 3px solid transparent;
+        background-clip: content-box;
+        border-radius: 99px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.1);
-    border-radius: 20px;
+@keyframes slideUp {
+    from {
+        transform: translateY(10px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
 }
 
-.dark .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #f8fafc !important;
+        color: black !important;
+        overflow: visible !important;
+    }
+
+    .win-card {
+        border: 1px solid #ddd !important;
+        box-shadow: none !important;
+    }
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 0, 0, 0.2);
+/* Light Mode Global Contrast Hardening */
+html:not(.dark) .border-slate-50,
+html:not(.dark) .border-slate-100,
+html:not(.dark) .border-slate-200,
+html:not(.dark) .border-slate-300 {
+    border-color: #94a3b8 !important;
+}
+
+html:not(.dark) .divide-slate-50 > :not([hidden]) ~ :not([hidden]),
+html:not(.dark) .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html:not(.dark) .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+html:not(.dark) .divide-slate-300 > :not([hidden]) ~ :not([hidden]) {
+    border-color: #94a3b8 !important;
+}
+
+html:not(.dark) .bg-white,
+html:not(.dark) .win-card {
+    background-color: #f1f5f9 !important;
+}
+
+/* Light Mode Interactive State Upgrades */
+html:not(.dark) button {
+    transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.2s ease, background-color 0.2s ease;
+}
+
+html:not(.dark) button:hover {
+    filter: brightness(0.95);
+}
+
+html:not(.dark) button:active {
+    filter: brightness(0.85);
+    transform: scale(0.95) !important;
+}
+
+/* Force subtle hover utilities to be clearly visible against the grey backdrop */
+html:not(.dark) .hover\:bg-slate-50:hover,
+html:not(.dark) .hover\:bg-white:hover,
+html:not(.dark) .hover\:bg-slate-100:hover {
+    background-color: #cbd5e1 !important;
 }

@@ -157,7 +157,7 @@ const EncounterWorkflow: React.FC<EncounterWorkflowProps> = ({ patient, appointm
 
         <div className="flex-1 space-y-1">
           {steps.map(s => (
-            <button key={s.num} onClick={() => setStep(s.num)} className={`w-full flex items-center gap-4 p-3 rounded-sm text-left text-xs font-bold border transition-all ${step === s.num ? 'bg-blue-600 text-white border-blue-700 shadow-lg' : 'bg-transparent text-slate-500 border-transparent hover:bg-slate-100 dark:hover:bg-white/5'}`}>
+            <button key={s.num} onClick={() => setStep(s.num)} className={`w-full flex items-center gap-4 p-3 rounded-sm text-left text-xs font-bold border transition-all ${step === s.num ? 'bg-blue-600 text-white border-blue-700 shadow-lg' : 'bg-transparent text-slate-500 border-transparent hover:bg-white dark:hover:bg-white/5'}`}>
               <s.icon size={16} /> {s.label}
             </button>
           ))}
@@ -347,7 +347,7 @@ const EncounterWorkflow: React.FC<EncounterWorkflowProps> = ({ patient, appointm
                 </div>
 
                 <div className="flex justify-end gap-4">
-                  <button onClick={() => setStep(3)} className="px-6 py-3 border border-slate-200 text-slate-500 text-[10px] font-black uppercase rounded-sm hover:bg-slate-100">Back to Treatment</button>
+                  <button onClick={() => setStep(3)} className="px-6 py-3 border border-slate-200 text-slate-500 text-[10px] font-black uppercase rounded-sm hover:bg-white">Back to Treatment</button>
                   <button onClick={() => setStep(5)} className="px-10 py-3 bg-[#0078d4] text-white text-[10px] font-black uppercase rounded-sm shadow-xl hover:brightness-110">Proceed to Checkout</button>
                 </div>
               </div>

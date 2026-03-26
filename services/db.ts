@@ -1,5 +1,5 @@
 
-import { Patient, Appointment, Doctor, WaitingListEntry, SyncAction, ToothStatus, TreatmentPlan, AuditLog, BillingRecord, PerioRecord, PracticeProfile, AppointmentStatus, Staff, OpenSlot, Service, ClinicalEncounter, Transaction, Laboratory, LabCase as LabCaseType, WhatsAppMessage, WhatsAppMessageStatus } from '../types';
+import { Patient, Appointment, Doctor, WaitingListEntry, ToothStatus, TreatmentPlan, AuditLog, BillingRecord, PerioRecord, PracticeProfile, AppointmentStatus, Staff, OpenSlot, Service, ClinicalEncounter, Transaction, Laboratory, LabCase as LabCaseType, WhatsAppMessage, WhatsAppMessageStatus } from '../types';
 import { EncryptionService } from './encryption';
 
 export interface ClinicalImage {
@@ -34,7 +34,6 @@ const STORAGE_KEYS = {
   DOCTORS: 'nexus_doctors',
   APPOINTMENTS: 'nexus_appointments',
   WAITING_LIST: 'nexus_waiting_list',
-  SYNC_QUEUE: 'nexus_sync_queue',
   CLINICAL_NOTES: 'nexus_clinical_notes',
   AUDIT_LOGS: 'nexus_audit_logs',
   BILLING: 'nexus_billing',
@@ -52,9 +51,45 @@ const STORAGE_KEYS = {
 };
 
 export class DBService {
+  private static cache: Record<string, any> = {};
+  private static listeners: Array<(event: string) => void> = [];
+  private static seeded = false;
+
+  private static getCached<T>(key: string, fallback: string = '[]'): T {
+    if (this.cache[key]) return this.cache[key];
+    const raw = localStorage.getItem(key);
+    const parsed = JSON.parse(raw || fallback);
+    this.cache[key] = parsed;
+    return parsed;
+  }
+
+  private static setCached(key: string, data: any) {
+    this.cache[key] = data;
+    localStorage.setItem(key, JSON.stringify(data));
+  }
+
+  private static clearCache() {
+    this.cache = {};
+  }
+
+  static onChange(callback: (event: string) => void) {
+    this.listeners.push(callback);
+    return () => {
+      this.listeners = this.listeners.filter(l => l !== callback);
+    };
+  }
+
+  private static notify(event: string) {
+    this.listeners.forEach(l => l(event));
+  }
+
   private static init() {
+    if (this.seeded) return;
     const isSeeded = localStorage.getItem('nexus_db_mock_seeded_ma_v1');
-    if (isSeeded) return;
+    if (isSeeded) {
+      this.seeded = true;
+      return;
+    }
 
     // --- SEED DATA (MOROCCO CONTEXT) ---
 
@@ -143,19 +178,19 @@ export class DBService {
       { id: 'INV-500', appointmentId: 'OLD-1', patientId: 'P3', patientName: 'Yassine El Alami', procedureName: 'Urgence', date: '2023-10-01', totalAmount: 500, insurancePortion: 0, patientPortion: 500, paidAmount: 200, status: 'partial', dueDate: '2023-11-01', claimStatus: 'denied' }
     ];
 
-    // Save all to localStorage
-    localStorage.setItem(STORAGE_KEYS.DOCTORS, JSON.stringify(doctors));
-    localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(services));
-    localStorage.setItem(STORAGE_KEYS.PATIENTS, JSON.stringify(patients.map(p => EncryptionService.protectPatient(p))));
-    localStorage.setItem(STORAGE_KEYS.APPOINTMENTS, JSON.stringify(appointments));
-    localStorage.setItem(STORAGE_KEYS.CLINICAL_NOTES, JSON.stringify(notes));
-    localStorage.setItem(STORAGE_KEYS.LAB_CASES, JSON.stringify(labCases));
-    localStorage.setItem(STORAGE_KEYS.LABS, JSON.stringify(labs));
-    localStorage.setItem(STORAGE_KEYS.STAFF, JSON.stringify(staff));
-    localStorage.setItem(STORAGE_KEYS.BILLING, JSON.stringify(billing));
+    // Save all to localStorage via cache
+    this.setCached(STORAGE_KEYS.DOCTORS, doctors);
+    this.setCached(STORAGE_KEYS.SERVICES, services);
+    this.setCached(STORAGE_KEYS.PATIENTS, patients.map(p => EncryptionService.protectPatient(p)));
+    this.setCached(STORAGE_KEYS.APPOINTMENTS, appointments);
+    this.setCached(STORAGE_KEYS.CLINICAL_NOTES, notes);
+    this.setCached(STORAGE_KEYS.LAB_CASES, labCases);
+    this.setCached(STORAGE_KEYS.LABS, labs);
+    this.setCached(STORAGE_KEYS.STAFF, staff);
+    this.setCached(STORAGE_KEYS.BILLING, billing);
 
     // Practice Profile
-    localStorage.setItem(STORAGE_KEYS.PRACTICE_PROFILE, JSON.stringify({
+    this.setCached(STORAGE_KEYS.PRACTICE_PROFILE, {
       name: 'Nexus Dental Maroc',
       address: '150 Boulevard d\'Anfa, Casablanca',
       phone: '+212 522-998877',
@@ -171,10 +206,11 @@ export class DBService {
         { day: 'Saturday', isOpen: true, open: '09:00', close: '14:00' },
         { day: 'Sunday', isOpen: false, open: '00:00', close: '00:00' },
       ],
-      googleConfig: {}
-    }));
+      socials: { facebook: 'nexusdental', instagram: 'nexusdental' }
+    });
 
     localStorage.setItem('nexus_db_mock_seeded_ma_v1', 'true');
+    this.seeded = true;
     console.log("NexusBiz: Mock Database MA V1 Seeded Successfully.");
   }
 
@@ -189,13 +225,19 @@ export class DBService {
       oldValue: oldValue ? JSON.parse(JSON.stringify(oldValue)) : undefined,
     };
     all.push(log);
-    localStorage.setItem(STORAGE_KEYS.AUDIT_LOGS, JSON.stringify(all));
+    this.setCached(STORAGE_KEYS.AUDIT_LOGS, all);
   }
 
   static getPatients(): Patient[] {
     this.init();
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.PATIENTS) || '[]');
-    return raw.map((p: any) => EncryptionService.exposePatient(p));
+    // Special handling for patients because of decryption
+    const cacheKey = `${STORAGE_KEYS.PATIENTS}_exposed`;
+    if (this.cache[cacheKey]) return this.cache[cacheKey];
+
+    const raw = this.getCached<any[]>(STORAGE_KEYS.PATIENTS);
+    const exposed = raw.map((p: any) => EncryptionService.exposePatient(p));
+    this.cache[cacheKey] = exposed;
+    return exposed;
   }
 
   static getPatientById(id: string): Patient | undefined {
@@ -203,6 +245,13 @@ export class DBService {
   }
 
   static savePatient(patient: Patient) {
+    if (patient.phone && !/^[+0-9\s().-]+$/.test(patient.phone)) {
+      throw new Error("Invalid phone number format.");
+    }
+    if (patient.email && !/^\S+@\S+\.\S+$/.test(patient.email)) {
+      throw new Error("Invalid email format.");
+    }
+
     const patients = this.getPatients();
     const index = patients.findIndex(p => p.id === patient.id);
     if (index >= 0) {
@@ -213,25 +262,58 @@ export class DBService {
       patients.push(patient);
       this.logAction('CREATE', 'Patient', patient.id, patient);
     }
-    localStorage.setItem(STORAGE_KEYS.PATIENTS, JSON.stringify(patients.map(p => EncryptionService.protectPatient(p))));
+    // Update both raw and exposed cache
+    const protectedPatients = patients.map(p => EncryptionService.protectPatient(p));
+    this.setCached(STORAGE_KEYS.PATIENTS, protectedPatients);
+    this.cache[`${STORAGE_KEYS.PATIENTS}_exposed`] = patients;
+    this.notify('PATIENTS_UPDATED');
   }
 
   static deletePatient(id: string) {
+    // Integrity check
+    const apps = this.getAppointments();
+    const hasFutureApps = apps.some(a => a.patientId === id && a.status !== 'CANCELLED' && a.status !== 'COMPLETED' && new Date(a.startTime) > new Date());
+
+    if (hasFutureApps) {
+      throw new Error("Cannot archive patient with active future appointments. Please reschedule or cancel them first.");
+    }
+
     const patients = this.getPatients();
     const patientToDelete = patients.find(p => p.id === id);
     if (patientToDelete) {
       const remainingPatients = patients.filter(p => p.id !== id);
-      localStorage.setItem(STORAGE_KEYS.PATIENTS, JSON.stringify(remainingPatients.map(p => EncryptionService.protectPatient(p))));
+      const protectedRemaining = remainingPatients.map(p => EncryptionService.protectPatient(p));
+      this.setCached(STORAGE_KEYS.PATIENTS, protectedRemaining);
+      this.cache[`${STORAGE_KEYS.PATIENTS}_exposed`] = remainingPatients;
       this.logAction('DELETE', 'Patient', id, undefined, patientToDelete);
+      this.notify('PATIENTS_UPDATED');
     }
   }
 
   static getAppointments(): Appointment[] {
     this.init();
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.APPOINTMENTS) || '[]');
+    return this.getCached<Appointment[]>(STORAGE_KEYS.APPOINTMENTS);
   }
 
   static saveAppointment(app: Appointment) {
+    // Business Logic Validation
+    const start = new Date(app.startTime);
+    const end = new Date(app.endTime);
+    const now = new Date();
+
+    if (start < now && ['PENDING', 'CONFIRMED'].includes(app.status)) {
+      throw new Error("Cannot schedule an appointment in the past.");
+    }
+
+    if (end <= start) {
+      throw new Error("End time must be after start time.");
+    }
+
+    // Check for double-booking (excluding self if updating)
+    if (this.checkConflict(app.doctorId, start, end, app.id)) {
+      throw new Error("Double-booking alert! There is already an appointment at this time for this provider.");
+    }
+
     const apps = this.getAppointments();
     const index = apps.findIndex(a => a.id === app.id);
     if (index >= 0) {
@@ -242,7 +324,8 @@ export class DBService {
       apps.push(app);
       this.logAction('CREATE', 'Appointment', app.id, app);
     }
-    localStorage.setItem(STORAGE_KEYS.APPOINTMENTS, JSON.stringify(apps));
+    this.setCached(STORAGE_KEYS.APPOINTMENTS, apps);
+    this.notify('APPOINTMENTS_UPDATED');
   }
 
   static updateAppointmentStatus(id: string, status: AppointmentStatus) {
@@ -265,25 +348,26 @@ export class DBService {
   }
 
   static getOpenSlots(): OpenSlot[] {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.OPEN_SLOTS) || '[]');
+    return this.getCached<OpenSlot[]>(STORAGE_KEYS.OPEN_SLOTS);
   }
 
   static addOpenSlot(slot: OpenSlot) {
     const slots = this.getOpenSlots();
     slots.push(slot);
-    localStorage.setItem(STORAGE_KEYS.OPEN_SLOTS, JSON.stringify(slots));
+    this.setCached(STORAGE_KEYS.OPEN_SLOTS, slots);
   }
 
   static deleteOpenSlot(id: string) {
     const slots = this.getOpenSlots().filter(s => s.id !== id);
-    localStorage.setItem(STORAGE_KEYS.OPEN_SLOTS, JSON.stringify(slots));
+    this.setCached(STORAGE_KEYS.OPEN_SLOTS, slots);
   }
 
   static saveEncounter(encounter: ClinicalEncounter) {
     const encounters = this.getEncounters();
     encounters.push(encounter);
-    localStorage.setItem(STORAGE_KEYS.ENCOUNTERS, JSON.stringify(encounters));
+    this.setCached(STORAGE_KEYS.ENCOUNTERS, encounters);
     this.logAction('CREATE', 'ClinicalEncounter', encounter.id, encounter);
+    this.notify('ENCOUNTERS_UPDATED');
 
     // Auto-generate invoice if completed
     if (encounter.status === 'completed') {
@@ -306,11 +390,15 @@ export class DBService {
   }
 
   static getEncounters(): ClinicalEncounter[] {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.ENCOUNTERS) || '[]');
+    return this.getCached<ClinicalEncounter[]>(STORAGE_KEYS.ENCOUNTERS);
+  }
+
+  static getClinicalNotes(): ClinicalNote[] {
+    return this.getCached<ClinicalNote[]>(STORAGE_KEYS.CLINICAL_NOTES);
   }
 
   static getBillingRecords(): BillingRecord[] {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.BILLING) || '[]');
+    return this.getCached<BillingRecord[]>(STORAGE_KEYS.BILLING);
   }
 
   static saveBillingRecord(record: BillingRecord) {
@@ -318,7 +406,8 @@ export class DBService {
     const idx = records.findIndex(r => r.id === record.id);
     if (idx >= 0) records[idx] = record;
     else records.push(record);
-    localStorage.setItem(STORAGE_KEYS.BILLING, JSON.stringify(records));
+    this.setCached(STORAGE_KEYS.BILLING, records);
+    this.notify('BILLING_UPDATED');
   }
 
   static updateClaimStatus(recordId: string, status: BillingRecord['claimStatus']) {
@@ -326,19 +415,21 @@ export class DBService {
     const record = records.find(r => r.id === recordId);
     if (record) {
       record.claimStatus = status;
-      localStorage.setItem(STORAGE_KEYS.BILLING, JSON.stringify(records));
+      this.setCached(STORAGE_KEYS.BILLING, records);
+      this.notify('BILLING_UPDATED');
     }
   }
 
   static getTransactions(): Transaction[] {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS) || '[]');
+    return this.getCached<Transaction[]>(STORAGE_KEYS.TRANSACTIONS);
   }
 
   static saveTransaction(transaction: Transaction) {
     const transactions = this.getTransactions();
     transactions.push(transaction);
-    localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(transactions));
+    this.setCached(STORAGE_KEYS.TRANSACTIONS, transactions);
     this.logAction('CREATE', 'Transaction', transaction.id, transaction);
+    this.notify('TRANSACTIONS_UPDATED');
   }
 
   static updateOdontogram(patientId: string, toothNumber: number, surface: string, status: ToothStatus) {
@@ -353,33 +444,49 @@ export class DBService {
     if (surface === 'overall') tooth.overallStatus = status;
     else (tooth.surfaces as any)[surface] = status;
     this.savePatient(patient);
+    this.notify('PATIENTS_UPDATED');
   }
 
   static getAuditLogs(): AuditLog[] {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.AUDIT_LOGS) || '[]');
+    return this.getCached<AuditLog[]>(STORAGE_KEYS.AUDIT_LOGS);
   }
 
   static getPracticeProfile(): PracticeProfile {
     this.init();
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PRACTICE_PROFILE) || '{}');
+    return this.getCached<PracticeProfile>(STORAGE_KEYS.PRACTICE_PROFILE, '{}');
   }
 
   static savePracticeProfile(profile: PracticeProfile) {
-    localStorage.setItem(STORAGE_KEYS.PRACTICE_PROFILE, JSON.stringify(profile));
+    this.setCached(STORAGE_KEYS.PRACTICE_PROFILE, profile);
     this.logAction('UPDATE', 'PracticeProfile', 'MAIN', profile);
+    this.notify('PRACTICE_PROFILE_UPDATED');
   }
 
   static getDoctors(): Doctor[] {
     this.init();
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.DOCTORS) || '[]');
+    return this.getCached<Doctor[]>(STORAGE_KEYS.DOCTORS);
   }
 
   static saveDoctors(doctors: Doctor[]) {
-    localStorage.setItem(STORAGE_KEYS.DOCTORS, JSON.stringify(doctors));
+    const currentDoctors = this.getDoctors();
+    const apps = this.getAppointments();
+
+    // Check if any doctor is being removed
+    const removedDoctors = currentDoctors.filter(cd => !doctors.find(d => d.id === cd.id));
+
+    for (const doc of removedDoctors) {
+      const hasFutureApps = apps.some(a => a.doctorId === doc.id && a.status !== 'CANCELLED' && a.status !== 'COMPLETED' && new Date(a.startTime) > new Date());
+      if (hasFutureApps) {
+        throw new Error(`Cannot remove doctor ${doc.name} with active future appointments. Please reschedule or cancel them first.`);
+      }
+    }
+
+    this.setCached(STORAGE_KEYS.DOCTORS, doctors);
+    this.notify('DOCTORS_UPDATED');
   }
 
   static getStaff(): Staff[] {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.STAFF) || '[]');
+    return this.getCached<Staff[]>(STORAGE_KEYS.STAFF);
   }
 
   static saveStaff(staff: Staff) {
@@ -387,11 +494,18 @@ export class DBService {
     const idx = list.findIndex(s => s.id === staff.id);
     if (idx >= 0) list[idx] = staff;
     else list.push(staff);
-    localStorage.setItem(STORAGE_KEYS.STAFF, JSON.stringify(list));
+    this.setCached(STORAGE_KEYS.STAFF, list);
+    this.notify('STAFF_UPDATED');
+  }
+
+  static deleteStaff(id: string) {
+    const list = this.getStaff().filter(s => s.id !== id);
+    this.setCached(STORAGE_KEYS.STAFF, list);
+    this.notify('STAFF_UPDATED');
   }
 
   static getServices(): Service[] {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.SERVICES) || '[]');
+    return this.getCached<Service[]>(STORAGE_KEYS.SERVICES);
   }
 
   static saveService(service: Service) {
@@ -399,21 +513,21 @@ export class DBService {
     const idx = services.findIndex(s => s.id === service.id);
     if (idx >= 0) services[idx] = service;
     else services.push(service);
-    localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(services));
+    this.setCached(STORAGE_KEYS.SERVICES, services);
+    this.notify('SERVICES_UPDATED');
   }
 
   static deleteService(id: string) {
+    const apps = this.getAppointments();
+    const hasLinkedApps = apps.some(a => a.serviceId === id && a.status !== 'CANCELLED' && a.status !== 'COMPLETED' && new Date(a.startTime) > new Date());
+
+    if (hasLinkedApps) {
+      throw new Error("Cannot delete service linked to active future appointments.");
+    }
+
     const services = this.getServices().filter(s => s.id !== id);
-    localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(services));
-  }
-
-  static getSyncQueue(): SyncAction[] {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.SYNC_QUEUE) || '[]');
-  }
-
-  static clearSyncAction(actionId: string) {
-    const queue = this.getSyncQueue().filter(a => a.id !== actionId);
-    localStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(queue));
+    this.setCached(STORAGE_KEYS.SERVICES, services);
+    this.notify('SERVICES_UPDATED');
   }
 
   static getTreatmentPlans(patientId: string): TreatmentPlan[] {
@@ -440,10 +554,6 @@ export class DBService {
     }
   }
 
-  static getClinicalNotes(): ClinicalNote[] {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.CLINICAL_NOTES) || '[]');
-  }
-
   static addClinicalNote(patientId: string, noteData: { date: string, provider: string, note: string }) {
     const notes = this.getClinicalNotes();
     const newNote: ClinicalNote = {
@@ -452,8 +562,9 @@ export class DBService {
       ...noteData
     };
     notes.push(newNote);
-    localStorage.setItem(STORAGE_KEYS.CLINICAL_NOTES, JSON.stringify(notes));
+    this.setCached(STORAGE_KEYS.CLINICAL_NOTES, notes);
     this.logAction('CREATE', 'ClinicalNote', newNote.id, newNote);
+    this.notify('ENCOUNTERS_UPDATED');
   }
 
   static getClinicalHistory(patientId: string): HistoryEvent[] {
@@ -501,25 +612,27 @@ export class DBService {
   }
 
   static getImages(patientId: string): ClinicalImage[] {
-    const all = JSON.parse(localStorage.getItem(STORAGE_KEYS.IMAGING) || '{}');
+    const all = this.getCached<Record<string, ClinicalImage[]>>(STORAGE_KEYS.IMAGING, '{}');
     return all[patientId] || [];
   }
 
   static saveImages(patientId: string, images: ClinicalImage[]) {
-    const all = JSON.parse(localStorage.getItem(STORAGE_KEYS.IMAGING) || '{}');
+    const all = this.getCached<Record<string, ClinicalImage[]>>(STORAGE_KEYS.IMAGING, '{}');
     all[patientId] = images;
-    localStorage.setItem(STORAGE_KEYS.IMAGING, JSON.stringify(all));
+    this.setCached(STORAGE_KEYS.IMAGING, all);
+    this.notify('PATIENTS_UPDATED');
   }
 
   static getPerioRecords(patientId: string): PerioRecord[] {
-    const all = JSON.parse(localStorage.getItem(STORAGE_KEYS.PERIO) || '[]');
+    const all = this.getCached<PerioRecord[]>(STORAGE_KEYS.PERIO);
     return all.filter((r: PerioRecord) => r.patientId === patientId);
   }
 
   static savePerioRecord(patientId: string, record: PerioRecord) {
-    const globalAll = JSON.parse(localStorage.getItem(STORAGE_KEYS.PERIO) || '[]');
+    const globalAll = this.getCached<PerioRecord[]>(STORAGE_KEYS.PERIO);
     globalAll.push(record);
-    localStorage.setItem(STORAGE_KEYS.PERIO, JSON.stringify(globalAll));
+    this.setCached(STORAGE_KEYS.PERIO, globalAll);
+    this.notify('PATIENTS_UPDATED');
   }
 
   static getRecallList(): Patient[] {
@@ -534,7 +647,7 @@ export class DBService {
   }
 
   static getWaitingList(): WaitingListEntry[] {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.WAITING_LIST) || '[]');
+    return this.getCached<WaitingListEntry[]>(STORAGE_KEYS.WAITING_LIST);
   }
 
   static updateWaitingListEntryStatus(entryId: string, status: 'waiting' | 'offered') {
@@ -542,13 +655,14 @@ export class DBService {
     const entry = list.find(e => e.id === entryId);
     if (entry) {
       entry.status = status;
-      localStorage.setItem(STORAGE_KEYS.WAITING_LIST, JSON.stringify(list));
+      this.setCached(STORAGE_KEYS.WAITING_LIST, list);
+      this.notify('WAITING_LIST_UPDATED');
     }
   }
 
   static getLabs(): Laboratory[] {
     this.init();
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.LABS) || '[]');
+    return this.getCached<Laboratory[]>(STORAGE_KEYS.LABS);
   }
 
   static saveLab(lab: Laboratory) {
@@ -556,11 +670,12 @@ export class DBService {
     const index = labs.findIndex(l => l.id === lab.id);
     if (index >= 0) labs[index] = lab;
     else labs.push(lab);
-    localStorage.setItem(STORAGE_KEYS.LABS, JSON.stringify(labs));
+    this.setCached(STORAGE_KEYS.LABS, labs);
+    this.notify('LABS_UPDATED');
   }
 
   static getLabCases(): LabCaseType[] {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.LAB_CASES) || '[]');
+    return this.getCached<LabCaseType[]>(STORAGE_KEYS.LAB_CASES);
   }
 
   static saveLabCase(labCase: LabCaseType) {
@@ -573,7 +688,8 @@ export class DBService {
       cases.push(labCase);
       this.logAction('CREATE', 'LabCase', labCase.id, labCase);
     }
-    localStorage.setItem(STORAGE_KEYS.LAB_CASES, JSON.stringify(cases));
+    this.setCached(STORAGE_KEYS.LAB_CASES, cases);
+    this.notify('LAB_CASES_UPDATED');
   }
 
   static updateLabCase(updatedCase: LabCaseType) {
@@ -601,7 +717,7 @@ export class DBService {
 
   // Communications / WhatsApp
   static getMessages(): WhatsAppMessage[] {
-    return JSON.parse(localStorage.getItem(STORAGE_KEYS.MESSAGES) || '[]');
+    return this.getCached<WhatsAppMessage[]>(STORAGE_KEYS.MESSAGES);
   }
 
   static saveMessage(message: WhatsAppMessage) {
@@ -612,8 +728,9 @@ export class DBService {
     } else {
       messages.push(message);
     }
-    localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(messages));
+    this.setCached(STORAGE_KEYS.MESSAGES, messages);
     this.logAction('CREATE', 'Message', message.id, message);
+    this.notify('MESSAGES_UPDATED');
   }
 
   static updateMessageStatus(id: string, status: WhatsAppMessageStatus) {
@@ -624,7 +741,8 @@ export class DBService {
       if (status === 'sent') message.sentAt = new Date().toISOString();
       if (status === 'delivered') message.deliveredAt = new Date().toISOString();
       if (status === 'read') message.readAt = new Date().toISOString();
-      localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(messages));
+      this.setCached(STORAGE_KEYS.MESSAGES, messages);
+      this.notify('MESSAGES_UPDATED');
     }
   }
 }

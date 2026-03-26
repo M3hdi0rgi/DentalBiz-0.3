@@ -42,7 +42,7 @@ const ClaimsRelay: React.FC = () => {
 
   const getStatusStyle = (status: BillingRecord['claimStatus']) => {
     switch (status) {
-      case 'unsubmitted': return 'bg-slate-100 text-slate-500 border-slate-200';
+      case 'unsubmitted': return 'bg-white text-slate-500 border-slate-200';
       case 'sent': return 'bg-blue-100 text-blue-600 border-blue-200';
       case 'adjudicated': return 'bg-emerald-100 text-emerald-600 border-emerald-200';
       case 'denied': return 'bg-red-100 text-red-600 border-red-200';

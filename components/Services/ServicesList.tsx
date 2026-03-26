@@ -7,8 +7,10 @@ import { Service } from '../../types';
 import ServiceModal from './ServiceModal';
 import { useToast } from '../UI/ToastProvider';
 import GlareHover from '../UI/Animations/GlareHover';
+import { useLanguage } from '../../hooks/useLanguage';
 
 const ServicesList: React.FC = () => {
+  const { t } = useLanguage();
   const { showToast } = useToast();
   const [services, setServices] = useState<Service[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -40,10 +42,10 @@ const ServicesList: React.FC = () => {
   };
 
   const handleDelete = (id: string) => {
-    if (confirm('Are you sure you want to permanently delete this service? This action cannot be undone.')) {
+    if (confirm(t('deleteServiceConfirm'))) {
       DBService.deleteService(id);
       refreshServices();
-      showToast('Service deleted successfully', 'error');
+      showToast(t('serviceDeletedSuccess'), 'error');
     }
   };
 
@@ -51,14 +53,14 @@ const ServicesList: React.FC = () => {
     <div className="space-y-8 animate-in fade-in duration-700 max-w-[1600px] mx-auto">
       <header className="flex items-end justify-between">
         <div>
-          <h1 className="text-4xl font-black tracking-tight uppercase">Service Catalog</h1>
-          <p className="text-slate-500 mt-2 font-medium uppercase text-[10px] tracking-[0.4em]">Manageable Clinical Procedures & Products</p>
+          <h1 className="text-4xl font-black tracking-tight uppercase">{t('serviceCatalog')}</h1>
+          <p className="text-slate-500 mt-2 font-medium uppercase text-[10px] tracking-[0.4em]">{t('manageableProcedures')}</p>
         </div>
         <button
           onClick={handleNew}
           className="px-6 py-3 bg-[#0078d4] text-white rounded-sm text-[11px] font-black uppercase tracking-widest shadow-xl flex items-center gap-3 hover:bg-[#005a9e] transition-all active:scale-95"
         >
-          <Plus size={18} /> New Service
+          <Plus size={18} /> {t('newService')}
         </button>
       </header>
 
@@ -68,7 +70,7 @@ const ServicesList: React.FC = () => {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
             <input
               type="text"
-              placeholder="Search by name or product code..."
+              placeholder={t('searchServicePlaceholder')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="bg-white dark:bg-[#1a1a1a] border border-slate-200 dark:border-slate-700 rounded-sm py-2.5 pl-12 pr-4 text-xs w-full outline-none focus:ring-1 focus:ring-[#0078d4] transition-all shadow-sm"
@@ -80,12 +82,12 @@ const ServicesList: React.FC = () => {
           <table className="w-full text-left">
             <thead className="bg-slate-50/80 dark:bg-[#252525] text-[10px] font-black uppercase tracking-widest text-slate-500 border-b border-slate-100 dark:border-slate-800">
               <tr>
-                <th className="px-8 py-5">Service / Product</th>
-                <th className="px-8 py-5">Code / Type</th>
-                <th className="px-8 py-5">Duration</th>
-                <th className="px-8 py-5">Standard Price</th>
-                <th className="px-8 py-5 text-center">Status</th>
-                <th className="px-8 py-5 text-right">Actions</th>
+                <th className="px-8 py-5">{t('serviceProduct')}</th>
+                <th className="px-8 py-5">{t('codeType')}</th>
+                <th className="px-8 py-5">{t('duration')}</th>
+                <th className="px-8 py-5">{t('standardPrice')}</th>
+                <th className="px-8 py-5 text-center">{t('status')}</th>
+                <th className="px-8 py-5 text-right">{t('actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-[#1e1e1e]">
@@ -93,7 +95,7 @@ const ServicesList: React.FC = () => {
                 <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors group">
                   <td className="px-8 py-5">
                     <div className="flex items-center gap-4">
-                      <img src={s.image || `https://api.dicebear.com/7.x/icons/svg?seed=${s.name}`} className="w-10 h-10 rounded-sm bg-slate-100 dark:bg-slate-800 object-cover" />
+                      <img src={s.image || `https://api.dicebear.com/7.x/icons/svg?seed=${s.name}`} className="w-10 h-10 rounded-sm bg-white dark:bg-slate-800 object-cover" />
                       <div>
                         <p className="font-black text-sm text-slate-900 dark:text-white group-hover:text-[#0078d4] transition-colors">{s.name}</p>
                         <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{s.description.substring(0, 40)}...</p>
@@ -107,7 +109,7 @@ const ServicesList: React.FC = () => {
                   <td className="px-8 py-5 font-mono text-sm font-bold text-slate-500">{s.duration} min</td>
                   <td className="px-8 py-5 font-mono text-sm font-black text-emerald-600">{s.price.toFixed(2)} DH</td>
                   <td className="px-8 py-5 text-center">
-                    <span className={`px-3 py-1 rounded-sm text-[9px] font-black uppercase border ${s.status === 'active' ? 'bg-emerald-50 dark:bg-emerald-900/10 text-emerald-600 border-emerald-200 dark:border-emerald-800' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'}`}>{s.status}</span>
+                    <span className={`px-3 py-1 rounded-sm text-[9px] font-black uppercase border ${s.status === 'active' ? 'bg-emerald-50 dark:bg-emerald-900/10 text-emerald-600 border-emerald-200 dark:border-emerald-800' : 'bg-white dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'}`}>{t(s.status)}</span>
                   </td>
                   <td className="px-8 py-5 text-right">
                     <div className="flex justify-end gap-2">
@@ -130,7 +132,7 @@ const ServicesList: React.FC = () => {
             onSave={() => {
               refreshServices();
               setShowModal(false);
-              showToast('Service saved successfully!', 'success');
+              showToast(t('serviceSavedSuccess'), 'success');
             }}
           />
         )}

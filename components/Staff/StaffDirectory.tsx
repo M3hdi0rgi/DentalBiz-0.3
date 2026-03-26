@@ -99,7 +99,7 @@ const StaffDirectory: React.FC = () => {
                 <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors group">
                   <td className="px-8 py-5">
                     <div className="flex items-center gap-4">
-                      <img src={s.photo} className="w-10 h-10 rounded-sm bg-slate-100 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 shadow-sm" />
+                      <img src={s.photo} className="w-10 h-10 rounded-sm bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 shadow-sm" />
                       <div>
                         <p className="font-black text-sm text-slate-900 dark:text-white">{s.name}</p>
                         <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">ID: #EMP-{s.id}</p>
@@ -109,13 +109,13 @@ const StaffDirectory: React.FC = () => {
                   <td className="px-8 py-5 font-bold text-xs text-blue-600 dark:text-blue-400 uppercase tracking-widest">{s.role}</td>
                   <td className="px-8 py-5 font-mono text-xs text-slate-500">{s.email}</td>
                   <td className="px-8 py-5 text-center">
-                    <span className={`px-3 py-1 rounded-sm text-[9px] font-black uppercase border ${s.status === 'active' ? 'bg-emerald-50 dark:bg-emerald-900/10 text-emerald-600 dark:text-emerald-500 border-emerald-200 dark:border-emerald-900/30' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'}`}>
-                      {s.status}
+                    <span className={`px-3 py-1 rounded-sm text-[9px] font-black uppercase border ${s.status === 'active' ? 'bg-emerald-50 dark:bg-emerald-900/10 text-emerald-600 dark:text-emerald-500 border-emerald-200 dark:border-emerald-900/30' : 'bg-white dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'}`}>
+                      {t(s.status)}
                     </span>
                   </td>
                   <td className="px-8 py-5 text-right">
-                    <button onClick={() => toggleStatus(s.id)} className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-[10px] font-black uppercase text-slate-500 rounded-sm border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500">
-                      Toggle
+                    <button onClick={() => toggleStatus(s.id)} className="px-4 py-2 bg-white dark:bg-slate-800 text-[10px] font-black uppercase text-slate-500 rounded-sm border border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500">
+                      {t('toggle')}
                     </button>
                   </td>
                 </tr>
@@ -149,11 +149,11 @@ const StaffDirectory: React.FC = () => {
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">{t('role')}</label>
                   <select name="role" className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm px-4 py-2.5 text-sm outline-none">
-                    <option>Associate Dentist</option>
-                    <option>Specialist</option>
-                    <option>Hygienist</option>
-                    <option>Assistant</option>
-                    <option>Receptionist</option>
+                    <option value="Associate Dentist">{t('associateDentist')}</option>
+                    <option value="Specialist">{t('specialist')}</option>
+                    <option value="Hygienist">{t('hygienist')}</option>
+                    <option value="Assistant">{t('assistant')}</option>
+                    <option value="Receptionist">{t('receptionist')}</option>
                   </select>
                 </div>
 
@@ -163,26 +163,32 @@ const StaffDirectory: React.FC = () => {
                   </h4>
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold">Patient Records</span>
+                      <span className="text-xs font-bold">{t('patientRecords')}</span>
                       <div className="flex gap-1 bg-white dark:bg-slate-900 p-1 rounded-sm border border-slate-200 dark:border-slate-700">
                         {['none', 'read', 'write'].map(p => (
-                          <button type="button" key={p} onClick={() => setPermissions({ ...permissions, records: p })} className={`px-3 py-1 rounded-sm text-[9px] font-black uppercase transition-all ${permissions.records === p ? 'bg-[#0078d4] text-white' : 'text-slate-400'}`}>{p}</button>
+                          <button type="button" key={p} onClick={() => setPermissions({ ...permissions, records: p })} className={`px-3 py-1 rounded-sm text-[9px] font-black uppercase transition-all ${permissions.records === p ? 'bg-[#0078d4] text-white' : 'text-slate-400'}`}>
+                            {p === 'none' ? t('none') : p === 'read' ? t('permissionRead') : t('permissionWrite')}
+                          </button>
                         ))}
                       </div>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold">Billing & Financials</span>
+                      <span className="text-xs font-bold">{t('billingFinancials')}</span>
                       <div className="flex gap-1 bg-white dark:bg-slate-900 p-1 rounded-sm border border-slate-200 dark:border-slate-700">
                         {['none', 'read', 'write'].map(p => (
-                          <button type="button" key={p} onClick={() => setPermissions({ ...permissions, billing: p })} className={`px-3 py-1 rounded-sm text-[9px] font-black uppercase transition-all ${permissions.billing === p ? 'bg-[#0078d4] text-white' : 'text-slate-400'}`}>{p}</button>
+                          <button type="button" key={p} onClick={() => setPermissions({ ...permissions, billing: p })} className={`px-3 py-1 rounded-sm text-[9px] font-black uppercase transition-all ${permissions.billing === p ? 'bg-[#0078d4] text-white' : 'text-slate-400'}`}>
+                            {p === 'none' ? t('none') : p === 'read' ? t('permissionRead') : t('permissionWrite')}
+                          </button>
                         ))}
                       </div>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold">Scheduling</span>
+                      <span className="text-xs font-bold">{t('scheduling')}</span>
                       <div className="flex gap-1 bg-white dark:bg-slate-900 p-1 rounded-sm border border-slate-200 dark:border-slate-700">
                         {['none', 'read', 'write'].map(p => (
-                          <button type="button" key={p} onClick={() => setPermissions({ ...permissions, scheduling: p })} className={`px-3 py-1 rounded-sm text-[9px] font-black uppercase transition-all ${permissions.scheduling === p ? 'bg-[#0078d4] text-white' : 'text-slate-400'}`}>{p}</button>
+                          <button type="button" key={p} onClick={() => setPermissions({ ...permissions, scheduling: p })} className={`px-3 py-1 rounded-sm text-[9px] font-black uppercase transition-all ${permissions.scheduling === p ? 'bg-[#0078d4] text-white' : 'text-slate-400'}`}>
+                            {p === 'none' ? t('none') : p === 'read' ? t('permissionRead') : t('permissionWrite')}
+                          </button>
                         ))}
                       </div>
                     </div>

@@ -19,6 +19,7 @@ import InsuranceVerification from '../Billing/InsuranceVerification';
 import NewPlanModal from './NewPlanModal';
 import EditPatientModal from './EditPatientModal';
 import ReferralModal from './ReferralModal';
+import WhatsAppButton from '../UI/WhatsAppButton';
 import { useToast } from '../UI/ToastProvider';
 import {
   ArrowIcon3D, ActivityIcon3D, PlusIcon3D, CloseIcon3D,
@@ -59,8 +60,20 @@ const PatientDetail: React.FC = () => {
     if (!id) return;
     setLoading(true);
     refreshPatient();
+
+    // Auto-sync for patient detail
+    const unsubscribe = DBService.onChange((event) => {
+      // Refresh on many types of updates that affect patient detail
+      if (['PATIENTS_UPDATED', 'BILLING_UPDATED', 'ENCOUNTERS_UPDATED', 'LAB_CASES_UPDATED'].includes(event)) {
+        refreshPatient();
+      }
+    });
+
     const timer = setTimeout(() => setLoading(false), 400);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
   }, [id]);
 
   const historyEntries = useMemo(() => id ? DBService.getClinicalHistory(id) : [], [id, patient]);
@@ -75,7 +88,6 @@ const PatientDetail: React.FC = () => {
     const index = current.indexOf(alert);
     if (index >= 0) current.splice(index, 1); else current.push(alert);
     DBService.updateMedicalAlerts(patient.id, current);
-    refreshPatient();
   };
 
   const handleAddCustomAlert = (e: React.FormEvent) => {
@@ -95,7 +107,6 @@ const PatientDetail: React.FC = () => {
     });
     setNewNote('');
     setShowNoteModal(false);
-    refreshPatient();
     showToast("Clinical note added to timeline.", "success");
   };
 
@@ -267,7 +278,7 @@ const PatientDetail: React.FC = () => {
         <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none" />
 
         <div className="flex items-center gap-8 relative z-10">
-          <button onClick={() => navigate('/patients')} className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:bg-primary hover:text-white transition-all border border-slate-200 dark:border-slate-700 shadow-inner group">
+          <button onClick={() => navigate('/patients')} className="w-14 h-14 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:bg-primary hover:text-white transition-all border border-slate-200 dark:border-slate-700 shadow-inner group">
             <ArrowLeft size={24} className="group-hover:-translate-x-1 transition-transform" />
           </button>
 
@@ -313,7 +324,7 @@ const PatientDetail: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap gap-3 relative z-10">
-          <div className="flex bg-slate-100/50 dark:bg-slate-800/50 p-1.5 rounded-2xl border border-slate-200/50 dark:border-slate-700/50">
+          <div className="flex bg-white/50 dark:bg-slate-800/50 p-1.5 rounded-2xl border border-slate-200/50 dark:border-slate-700/50">
             {[
               {
                 icon: <MessageSquare size={16} />,
@@ -442,7 +453,7 @@ const PatientDetail: React.FC = () => {
                                       <td className="p-3 text-right font-mono text-slate-400">{insPerc}%</td>
                                       <td className="p-3 text-right font-mono font-black text-slate-900 dark:text-white">{patDue.toFixed(0)}</td>
                                       <td className="p-3 text-right font-bold uppercase text-[9px]">
-                                        <span className={`px-2 py-1 rounded-sm ${proc.status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                                        <span className={`px-2 py-1 rounded-sm ${proc.status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-slate-500'}`}>
                                           {proc.status}
                                         </span>
                                       </td>
@@ -502,7 +513,7 @@ const PatientDetail: React.FC = () => {
                         {lab.shade && (
                           <div className="flex justify-between text-[10px]">
                             <span className="text-slate-400 font-bold uppercase">Shade</span>
-                            <span className="font-bold px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded">{lab.shade}</span>
+                            <span className="font-bold px-2 py-0.5 bg-white dark:bg-slate-800 rounded">{lab.shade}</span>
                           </div>
                         )}
                       </div>
@@ -583,11 +594,11 @@ const PatientDetail: React.FC = () => {
                           <p className="text-[9px] font-mono text-slate-400">{t.id}</p>
                         </td>
                         <td className="p-4">
-                          <span className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-sm text-[10px] font-black uppercase text-slate-600 dark:text-slate-400">{t.method}</span>
+                          <span className="px-2 py-1 bg-white dark:bg-slate-800 rounded-sm text-[10px] font-black uppercase text-slate-600 dark:text-slate-400">{t.method}</span>
                         </td>
                         <td className="p-4 text-right font-mono font-black text-emerald-600">{t.amount.toFixed(2)} DH</td>
                         <td className="p-4 text-right">
-                          <button onClick={() => handlePrint('receipt', t)} className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-sm text-[9px] font-black uppercase flex items-center gap-2 ml-auto">
+                          <button onClick={() => handlePrint('receipt', t)} className="px-3 py-1.5 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-sm text-[9px] font-black uppercase flex items-center gap-2 ml-auto">
                             <ReportsIcon3D size={16} /> Receipt
                           </button>
                         </td>
@@ -621,7 +632,7 @@ const PatientDetail: React.FC = () => {
               <div className="absolute top-0 right-0 p-4 opacity-5"><ClipboardList size={200} /></div>
               <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-4">
                 <h3 className="text-xs font-black uppercase text-slate-400">Integrated Clinical Timeline</h3>
-                <button onClick={() => setShowNoteModal(true)} className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-sm text-[10px] font-black uppercase flex items-center gap-2">
+                <button onClick={() => setShowNoteModal(true)} className="px-4 py-2 bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-sm text-[10px] font-black uppercase flex items-center gap-2">
                   <PlusIcon3D size={16} /> Add Quick Note
                 </button>
               </div>
@@ -670,7 +681,7 @@ const PatientDetail: React.FC = () => {
 
         <div className="xl:col-span-3 space-y-6">
           <div className="win-card p-6 text-center space-y-4">
-            <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${patient.firstName}`} className="w-24 h-24 mx-auto rounded-sm border-2 shadow-lg bg-slate-100 dark:bg-slate-800" />
+            <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${patient.firstName}`} className="w-24 h-24 mx-auto rounded-sm border-2 shadow-lg bg-white dark:bg-slate-800" />
             <button onClick={handleBookAppointment} className="w-full py-3 bg-primary text-white rounded-sm text-[10px] font-black uppercase tracking-widest shadow-xl flex items-center justify-center gap-2 hover:brightness-110">Book Appointment</button>
           </div>
           <div className="win-card p-6 space-y-4">
@@ -678,10 +689,18 @@ const PatientDetail: React.FC = () => {
               <h4 className="text-[10px] font-black uppercase text-slate-400">Identification</h4>
               <button onClick={() => setShowAlertModal(true)} className="text-[10px] font-black uppercase text-blue-600 hover:underline">Update History</button>
             </div>
-            <div className="space-y-2 text-xs">
-              <p className="flex justify-between"><span className="text-slate-400 font-bold">CNIC</span><span className="font-mono font-bold text-slate-700 dark:text-slate-200">{patient.cnic || 'N/A'}</span></p>
-              <p className="flex justify-between"><span className="text-slate-400 font-bold">Phone</span><span className="font-mono font-bold text-slate-700 dark:text-slate-200">{patient.phone}</span></p>
-              <p className="flex justify-between"><span className="text-slate-400 font-bold">Email</span><span className="font-bold truncate max-w-[150px] text-slate-700 dark:text-slate-200">{patient.email}</span></p>
+            <div className="space-y-4 text-xs font-bold">
+              <div className="flex justify-between items-center"><span className="text-slate-400">CNIC</span><span className="font-mono text-slate-700 dark:text-slate-200">{patient.cnic || 'N/A'}</span></div>
+              <div className="space-y-2">
+                <div className="flex justify-between items-center"><span className="text-slate-400">Phone</span><span className="font-mono text-slate-700 dark:text-slate-200">{patient.phone}</span></div>
+                <WhatsAppButton
+                  phone={patient.phone}
+                  patientName={patient.firstName}
+                  size="sm"
+                  className="w-full justify-center"
+                />
+              </div>
+              <div className="flex justify-between items-center gap-2"><span className="text-slate-400">Email</span><span className="truncate flex-1 text-right text-slate-700 dark:text-slate-200">{patient.email}</span></div>
             </div>
           </div>
           <div className="win-card p-6 space-y-4">
@@ -696,7 +715,7 @@ const PatientDetail: React.FC = () => {
                     <span className="text-[9px] font-black text-emerald-600 uppercase">Verified {patient.insurance.lastVerified}</span>
                   </div>
                 ) : (
-                  <button onClick={() => setShowInsuranceModal(true)} className="w-full py-2 bg-slate-100 dark:bg-slate-800 text-xs font-bold uppercase rounded-sm mt-2 hover:bg-slate-200 dark:hover:bg-slate-700">Check Eligibility</button>
+                  <button onClick={() => setShowInsuranceModal(true)} className="w-full py-2 bg-white dark:bg-slate-800 text-xs font-bold uppercase rounded-sm mt-2 hover:bg-slate-200 dark:hover:bg-slate-700">Check Eligibility</button>
                 )}
               </div>
             ) : (

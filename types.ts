@@ -288,15 +288,6 @@ export interface OpenSlot {
   createdAt: string;
 }
 
-export interface SyncAction {
-  id: string;
-  type: 'CREATE' | 'UPDATE' | 'DELETE';
-  resource: string;
-  payload: any;
-  timestamp: string;
-  status: 'pending' | 'success' | 'failed';
-}
-
 export interface Service {
   id: string;
   name: string;

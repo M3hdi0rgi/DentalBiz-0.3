@@ -60,7 +60,7 @@ const IntakeForm: React.FC = () => {
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen bg-slate-100 dark:bg-slate-900 flex items-center justify-center p-6 text-center">
+      <div className="min-h-screen bg-white dark:bg-slate-900 flex items-center justify-center p-6 text-center">
         <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="win-card p-12 max-w-md w-full rounded-sm">
           <div className="w-24 h-24 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-8 shadow-lg">
             <CheckCircle2 size={56} />
@@ -74,7 +74,7 @@ const IntakeForm: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-slate-200 p-6 flex items-center justify-center">
+    <div className="min-h-screen bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-200 p-6 flex items-center justify-center">
       <div className="max-w-xl w-full">
         <header className="mb-10 text-center">
           <div className="w-14 h-14 rounded-sm bg-[#0078d4] flex items-center justify-center shadow-2xl shadow-blue-500/40 mx-auto mb-6">
@@ -161,7 +161,7 @@ const IntakeForm: React.FC = () => {
                 ))}
               </div>
               <div className="flex gap-4 pt-4">
-                <button onClick={handleBack} className="flex-1 py-4 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm font-black text-xs uppercase tracking-widest text-slate-500">Back</button>
+                <button onClick={handleBack} className="flex-1 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm font-black text-xs uppercase tracking-widest text-slate-500">Back</button>
                 <button onClick={handleNext} className="flex-1 py-4 bg-[#0078d4] text-white rounded-sm font-black text-xs uppercase tracking-widest shadow-2xl flex items-center justify-center gap-3">Continue <ArrowRight size={18}/></button>
               </div>
             </motion.div>
@@ -195,7 +195,7 @@ const IntakeForm: React.FC = () => {
                  </div>
               </div>
               <div className="flex gap-4 pt-4">
-                <button onClick={handleBack} className="flex-1 py-4 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm font-black text-xs uppercase tracking-widest text-slate-500">Back</button>
+                <button onClick={handleBack} className="flex-1 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm font-black text-xs uppercase tracking-widest text-slate-500">Back</button>
                 <button onClick={handleNext} className="flex-1 py-4 bg-[#0078d4] text-white rounded-sm font-black text-xs uppercase tracking-widest shadow-2xl flex items-center justify-center gap-3">Continue <ArrowRight size={18}/></button>
               </div>
             </motion.div>
@@ -213,7 +213,7 @@ const IntakeForm: React.FC = () => {
               </p>
               <SignaturePad onSave={setSignature} />
               <div className="flex gap-4 pt-4">
-                <button onClick={handleBack} className="flex-1 py-4 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm font-black text-xs uppercase tracking-widest text-slate-500">Back</button>
+                <button onClick={handleBack} className="flex-1 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm font-black text-xs uppercase tracking-widest text-slate-500">Back</button>
                 <button 
                   disabled={!signature}
                   onClick={handleNext} 
@@ -245,7 +245,7 @@ const IntakeForm: React.FC = () => {
                 <input type="text" value={formData.address} onChange={(e) => setFormData({...formData, address: e.target.value})} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm px-4 py-3 text-sm font-bold focus:border-blue-500/50 transition-all outline-none" placeholder="123 Main St, City, State" />
               </div>
               <div className="flex gap-4 pt-4">
-                <button onClick={handleBack} className="flex-1 py-4 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm font-black text-xs uppercase tracking-widest text-slate-500">Back</button>
+                <button onClick={handleBack} className="flex-1 py-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm font-black text-xs uppercase tracking-widest text-slate-500">Back</button>
                 <button onClick={handleSubmit} className="flex-1 py-4 bg-emerald-600 text-white rounded-sm font-black text-xs uppercase tracking-widest shadow-2xl">Submit Final Record</button>
               </div>
             </motion.div>

@@ -10,7 +10,8 @@ import { useLanguage } from '../../hooks/useLanguage';
 import { DBService } from '../../services/db';
 import { AvailabilityManager } from '../../services/availabilityManager';
 import { SchedulingOrchestrator } from '../../services/schedulingOrchestrator';
-import { Appointment, Doctor, AppointmentStatus, Patient, Service, BillingRecord } from '../../types';
+import { Appointment, Doctor, AppointmentStatus, Patient, Service, BillingRecord, Language } from '../../types';
+import { WhatsAppService } from '../../services/whatsapp';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from '../UI/ToastProvider';
 import BulkReschedule from './BulkReschedule';
@@ -66,11 +67,23 @@ const CalendarView: React.FC = () => {
   useEffect(() => {
     refreshData();
     const timer = setInterval(() => setCurrentTime(new Date()), 60000);
+
+    // Auto-sync across components
+    const unsubscribe = DBService.onChange((event) => {
+      // Refresh on any relevant data change
+      if (['APPOINTMENTS_UPDATED', 'PATIENTS_UPDATED', 'DOCTORS_UPDATED', 'SERVICES_UPDATED'].includes(event)) {
+        refreshData();
+      }
+    });
+
     if (gridRef.current) {
       const hourPos = (new Date().getHours() - 8) * (SLOT_HEIGHT * 4);
       gridRef.current.scrollTop = hourPos - 100;
     }
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      unsubscribe();
+    };
   }, [refreshData]);
 
   useEffect(() => {
@@ -139,7 +152,6 @@ const CalendarView: React.FC = () => {
       }
     }
     setContextMenu(null);
-    refreshData();
     if (status === 'IN_CHAIR') showToast(t('sendToChair'), "info");
     if (status === 'ARRIVED') showToast(t('checkIn'), "success");
   };
@@ -148,7 +160,6 @@ const CalendarView: React.FC = () => {
     const result = await SchedulingOrchestrator.handleCancellationAndNotify(appointment);
     showToast(result.message, result.success ? 'success' : 'info');
     setContextMenu(null);
-    refreshData();
   };
 
   const handleEmptyCellClick = (date: Date, hour: number, minute: number) => {
@@ -314,7 +325,7 @@ const CalendarView: React.FC = () => {
       case 'IN_CHAIR': return 'bg-red-500/10 border-red-500 text-red-700 shadow-md';
       case 'ARRIVED': return 'bg-blue-500/10 border-blue-500 text-blue-700';
       case 'CONFIRMED': return 'bg-emerald-500/10 border-emerald-500 text-emerald-700';
-      case 'CANCELLED': return 'bg-slate-100 border-slate-300 opacity-40 line-through';
+      case 'CANCELLED': return 'bg-white border-slate-300 opacity-40 line-through';
       default: return 'bg-amber-500/10 border-amber-500 text-amber-700';
     }
   };
@@ -348,18 +359,18 @@ const CalendarView: React.FC = () => {
             <div>
               <h1 className="text-2xl font-black tracking-tighter uppercase text-slate-900 dark:text-white leading-none">{t('clinicalSchedule')}</h1>
               <div className="flex items-center gap-2 mt-2">
-                <button onClick={() => navigateWeek(-1)} className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all text-slate-400"><ChevronLeft size={16} /></button>
+                <button onClick={() => navigateWeek(-1)} className="p-1.5 hover:bg-white dark:hover:bg-slate-800 rounded-lg transition-all text-slate-400"><ChevronLeft size={16} /></button>
                 <span className="text-[10px] font-black uppercase text-primary tracking-widest px-2">
                   {weekDays[0].toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – {weekDays[6].toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                 </span>
-                <button onClick={() => navigateWeek(1)} className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all text-slate-400"><ChevronRight size={16} /></button>
+                <button onClick={() => navigateWeek(1)} className="p-1.5 hover:bg-white dark:hover:bg-slate-800 rounded-lg transition-all text-slate-400"><ChevronRight size={16} /></button>
               </div>
             </div>
           </div>
 
           <div className="h-12 w-px bg-slate-200 dark:bg-slate-800 mx-2 hidden xl:block" />
 
-          <div className="flex bg-slate-100/50 dark:bg-slate-800/50 p-1.5 rounded-[1.5rem] border border-slate-200 dark:border-slate-800/50">
+          <div className="flex bg-white/50 dark:bg-slate-800/50 p-1.5 rounded-[1.5rem] border border-slate-200 dark:border-slate-800/50">
             {doctors.map(doc => (
               <button
                 key={doc.id}
@@ -378,8 +389,8 @@ const CalendarView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-4 relative z-10">
-          <button onClick={jumpToToday} className="px-6 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-all shadow-xl">Today</button>
-          <button onClick={() => setShowBulkReschedule(true)} className="px-6 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-all shadow-xl flex items-center gap-3"><RefreshIcon3D size={18} /> Reschedule</button>
+          <button onClick={jumpToToday} className="px-6 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-all shadow-xl">{t('today')}</button>
+          <button onClick={() => setShowBulkReschedule(true)} className="px-6 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-all shadow-xl flex items-center gap-3"><RefreshIcon3D size={18} /> {t('reschedule')}</button>
           <button
             onClick={() => { setPreSelectedTime(null); setError(null); setShowAddModal(true); setSelectedPatient(null); }}
             className="px-8 py-3 bg-primary text-white rounded-2xl text-[10px] font-black uppercase tracking-widest flex items-center gap-3 shadow-2xl shadow-primary/30 hover:scale-105 transition-all"
@@ -393,13 +404,13 @@ const CalendarView: React.FC = () => {
         <div ref={gridRef} className="flex-1 overflow-auto custom-scrollbar relative bg-white dark:bg-[#0a0f1c]/30">
           <div className="min-w-[1000px] relative">
             {/* Week Day Header */}
-            <div className="grid grid-cols-[100px_repeat(7,1fr)] bg-slate-50/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 backdrop-blur-md">
-              <div className="h-20 flex items-center justify-center border-r border-slate-200 dark:border-slate-800 sticky left-0 z-50 bg-slate-50 dark:bg-slate-900">
+            <div className="grid grid-cols-[100px_repeat(7,1fr)] bg-slate-50/95 dark:bg-slate-900/95 border-b border-slate-300 dark:border-slate-800 sticky top-0 z-40 backdrop-blur-md">
+              <div className="h-20 flex items-center justify-center border-r border-slate-300 dark:border-slate-800 sticky left-0 z-50 bg-slate-50 dark:bg-slate-900">
                 <WaitListIcon3D size={24} />
               </div>
               {weekDays.map((date, i) => (
                 <div key={i} className={cn(
-                  "p-4 text-center border-r border-slate-200 dark:border-slate-800",
+                  "p-4 text-center border-r border-slate-300 dark:border-slate-800",
                   isToday(date) ? "bg-primary/5" : ""
                 )}>
                   <p className={cn("text-[10px] font-black uppercase tracking-[0.2em]", isToday(date) ? 'text-primary' : 'text-slate-400')}>
@@ -418,9 +429,9 @@ const CalendarView: React.FC = () => {
             {/* Calendar Grid */}
             <div className="grid grid-cols-[100px_repeat(7,1fr)] min-h-[1560px] relative">
               {/* Hour Indicators */}
-              <div className="border-r border-slate-200 dark:border-slate-800 bg-slate-50/30 dark:bg-white/[0.01] sticky left-0 z-30 bg-white dark:bg-slate-900">
+              <div className="border-r border-slate-300 dark:border-slate-800 bg-slate-50/30 dark:bg-white/[0.01] sticky left-0 z-30 bg-white dark:bg-slate-900">
                 {hours.map(h => (
-                  <div key={h} className="h-[120px] flex justify-center pt-4 text-[10px] font-black text-slate-400 border-b border-slate-100 dark:border-slate-800/40">
+                  <div key={h} className="h-[120px] flex justify-center pt-4 text-[10px] font-black text-slate-400 border-b border-slate-200 dark:border-slate-800/40">
                     {h === 12 ? '12 PM' : h > 12 ? `${h - 12} PM` : `${h} AM`}
                   </div>
                 ))}
@@ -431,21 +442,21 @@ const CalendarView: React.FC = () => {
                 const dayStr = dayDate.toISOString().split('T')[0];
                 return (
                   <div key={dIdx} className={cn(
-                    "border-r border-slate-100 dark:border-slate-800/40 relative group",
+                    "border-r border-slate-200 dark:border-slate-800/40 relative group",
                     isToday(dayDate) ? "bg-primary/[0.02]" : ""
                   )}>
                     {/* Grid Slots (15-min Granularity) */}
                     {hours.map(h => (
-                      <div key={h} className="h-[120px] border-b border-slate-100 dark:border-slate-800/40 relative">
+                      <div key={h} className="h-[120px] border-b border-slate-200 dark:border-slate-800/40 relative">
                         {/* 15, 30, 45 min subdivisions */}
                         {[0, 15, 30, 45].map(m => (
                           <div
                             key={m}
                             onClick={() => handleEmptyCellClick(dayDate, h, m)}
                             style={{ height: `${SLOT_HEIGHT}px`, top: `${(m / 15) * SLOT_HEIGHT}px` }}
-                            className="absolute w-full border-t border-slate-100/50 dark:border-slate-800/20 hover:bg-primary/[0.05] transition-colors cursor-crosshair group/item"
+                            className="absolute w-full border-t border-slate-200/60 dark:border-slate-800/20 hover:bg-primary/20 transition-colors cursor-crosshair group/item"
                           >
-                            <span className="absolute left-1 top-0.5 text-[7px] font-black text-slate-300 opacity-0 group-hover/item:opacity-100 uppercase">+ Book Slot</span>
+                            <span className="absolute left-1 top-0.5 text-[7px] font-black text-slate-300 opacity-0 group-hover/item:opacity-100 uppercase">+ {t('bookSlot')}</span>
                           </div>
                         ))}
                       </div>
@@ -505,7 +516,7 @@ const CalendarView: React.FC = () => {
                 style={{ top: `${(currentTime.getHours() - 8) * (SLOT_HEIGHT * 4) + (currentTime.getMinutes() / 60) * (SLOT_HEIGHT * 4)}px` }}
               >
                 <div className="w-4 h-4 bg-primary rounded-full -ml-2 shadow-2xl shadow-primary ring-4 ring-primary/20" />
-                <div className="ml-4 px-3 py-1 bg-primary text-white text-[8px] font-black uppercase rounded-full shadow-lg">Current Command Time: {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                <div className="ml-4 px-3 py-1 bg-primary text-white text-[8px] font-black uppercase rounded-full shadow-lg">{t('currentCommandTime')}: {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
               </div>
             </div>
           </div>
@@ -547,21 +558,25 @@ const CalendarView: React.FC = () => {
                     className="flex-1 flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 hover:bg-primary/10 hover:text-primary transition-all gap-2 text-slate-500"
                   >
                     <EditIcon3D size={20} />
-                    <span className="text-[9px] font-black uppercase">Edit</span>
+                    <span className="text-[9px] font-black uppercase">{t('edit')}</span>
                   </button>
                   <button
                     onClick={() => { handleRescheduleClick(contextMenu.appointment); setContextMenu(null); }}
                     className="flex-1 flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 hover:bg-blue-500/10 hover:text-blue-500 transition-all gap-2 text-slate-500"
                   >
                     <RefreshIcon3D size={20} />
-                    <span className="text-[9px] font-black uppercase">Reschedule</span>
+                    <span className="text-[9px] font-black uppercase">{t('reschedule')}</span>
                   </button>
                   <button
                     onClick={() => {
                       const patient = patients.find(p => p.id === contextMenu.appointment.patientId);
                       if (patient) {
-                        const link = generateWhatsAppLink(patient.phone, patient.firstName);
-                        window.open(link, '_blank');
+                        WhatsAppService.triggerReminder(
+                          patient.firstName,
+                          patient.phone,
+                          contextMenu.appointment.startTime,
+                          currentLang as Language
+                        );
                       } else {
                         showToast("Patient phone not found", "error");
                       }
@@ -575,7 +590,7 @@ const CalendarView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="h-px bg-slate-100 dark:bg-slate-800 my-2 mx-6" />
+              <div className="h-px bg-white dark:bg-slate-800 my-2 mx-6" />
 
               <div className="px-6 py-2">
                 <p className="text-[9px] font-black uppercase text-slate-400 tracking-[0.2em] mb-3">Clinical Workflow</p>
@@ -597,11 +612,11 @@ const CalendarView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="h-px bg-slate-100 dark:bg-slate-800 my-3 mx-6" />
+              <div className="h-px bg-white dark:bg-slate-800 my-3 mx-6" />
 
               <div className="px-6 py-2">
                 <button onClick={() => handleCancellation(contextMenu.appointment)} className="w-full flex items-center gap-4 px-4 py-3 rounded-2xl text-[11px] font-black uppercase text-red-500 hover:bg-red-500/10 transition-all">
-                  <TrashIcon3D size={20} /> Terminate Record
+                  <TrashIcon3D size={20} /> {t('terminateRecord')}
                 </button>
               </div>
             </motion.div>
@@ -621,9 +636,9 @@ const CalendarView: React.FC = () => {
                     <div className="w-14 h-14 rounded-[1.5rem] bg-primary flex items-center justify-center text-white shadow-2xl shadow-primary/30"><PlusIcon3D size={28} /></div>
                     <div>
                       <h3 className="text-2xl font-black uppercase tracking-tighter text-slate-900 dark:text-white leading-none">
-                        {selectedAppointment ? t('editVisit') || 'Edit Visit' : t('newVisit')}
+                        {selectedAppointment ? t('editVisit') : t('newVisit')}
                       </h3>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">Scheduler Orchestrator v2.0</p>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">{t('schedulerOrchestrator')} v2.0</p>
                     </div>
                   </div>
                   <button onClick={() => setShowAddModal(false)} className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 transition-all">
@@ -640,38 +655,38 @@ const CalendarView: React.FC = () => {
 
                 <form onSubmit={handleAddAppointment} className="space-y-8">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest px-2">Patient Subject</label>
+                    <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest px-2">{t('patientSubject')}</label>
                     <PatientSearchInput
                       patients={patients}
                       onSelect={(patient) => setSelectedPatient(patient)}
                       selectedPatient={selectedPatient}
                       onClear={() => setSelectedPatient(null)}
-                      placeholder="Search patient by name, phone, or ID..."
+                      placeholder={t('searchPatientPlaceholder')}
                       autoFocus
                     />
                   </div>
 
                   <div className="grid grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest px-2">Operation Date</label>
+                      <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest px-2">{t('operationDate')}</label>
                       <input name="date" type="date" required defaultValue={preSelectedTime?.date || new Date().toISOString().split('T')[0]} className="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-4 text-sm font-bold text-slate-800 dark:text-white outline-none focus:ring-2 ring-primary transition-all" />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest px-2">Slot Time</label>
+                      <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest px-2">{t('slotTime')}</label>
                       <input name="startTime" type="time" required step="900" defaultValue={preSelectedTime?.time || "09:00"} className="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-4 text-sm font-bold text-slate-800 dark:text-white outline-none focus:ring-2 ring-primary transition-all" />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest px-2">Clinical Protocol</label>
+                    <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest px-2">{t('clinicalProtocol')}</label>
                     <select name="serviceId" required defaultValue={selectedAppointment?.serviceId} className="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-4 text-sm font-bold text-slate-800 dark:text-white outline-none focus:ring-2 ring-primary transition-all appearance-none">
-                      <option value="">Define Clinical Service...</option>
+                      <option value="">{t('defineClinicalService')}</option>
                       {services.map(s => <option key={s.id} value={s.id}>{s.name} ({s.duration} min)</option>)}
                     </select>
                   </div>
 
                   <button className="w-full py-5 bg-primary text-white rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-2xl shadow-primary/40 hover:scale-[1.02] active:scale-[0.98] transition-all mt-6">
-                    {selectedAppointment ? 'Update Appointment' : 'Commit Appointment'}
+                    {selectedAppointment ? t('updateAppointment') : t('commitAppointment')}
                   </button>
                 </form>
               </div>

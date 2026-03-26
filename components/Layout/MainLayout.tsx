@@ -68,7 +68,7 @@ const LayoutContent: React.FC = () => {
 
   const navGroups = [
     {
-      label: 'Clinical',
+      label: t('clinical'),
       items: [
         { id: 'Home', label: t('dashboard'), path: '/', icon: <DashboardIcon3D size={18} /> },
         { id: 'Scheduler', label: t('calendar'), path: '/calendar', icon: <CalendarIcon3D size={18} /> },
@@ -77,15 +77,15 @@ const LayoutContent: React.FC = () => {
       ]
     },
     {
-      label: 'Operations',
+      label: t('operations'),
       items: [
         { id: 'Wait List', label: t('waitList'), path: '/waiting-list', icon: <WaitListIcon3D size={18} /> },
-        { id: 'Comms', label: 'Comms', path: '/communications', icon: <CommsIcon3D size={18} /> },
+        { id: 'Comms', label: t('comms'), path: '/communications', icon: <CommsIcon3D size={18} /> },
         { id: 'Lab', label: t('lab'), path: '/lab', icon: <LabIcon3D size={18} /> },
       ]
     },
     {
-      label: 'Management',
+      label: t('management'),
       items: [
         { id: 'Services', label: t('services'), path: '/services', icon: <Wrench size={18} className="text-slate-400" /> },
         { id: 'Staff', label: t('staff'), path: '/staff', icon: <StaffIcon3D size={18} /> },
@@ -120,7 +120,7 @@ const LayoutContent: React.FC = () => {
 
   return (
     <div className={cn(
-      "flex h-screen w-full overflow-hidden bg-slate-50 dark:bg-[#0a0f1c] relative transition-colors duration-500",
+      "flex h-screen w-full overflow-hidden bg-transparent dark:bg-[#0a0f1c] relative transition-colors duration-500",
       navLayout === 'top' ? "flex-col" : "flex-row"
     )}>
 
@@ -137,13 +137,13 @@ const LayoutContent: React.FC = () => {
                 <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-white font-black shadow-lg shadow-primary/20 rotate-3">N</div>
                 <div className="flex flex-col">
                   <span className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-tight leading-none">Nexus<span className="text-primary">Dental</span></span>
-                  <span className="text-[8px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-1">Practice Command v2.4</span>
+                  <span className="text-[8px] font-black text-slate-500 dark:text-slate-500 uppercase tracking-widest mt-1">{t('practiceCommand')} v2.4</span>
                 </div>
               </div>
             )}
             <button
               onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-              className="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-all shadow-sm"
+              className="p-2.5 rounded-xl hover:bg-white dark:hover:bg-slate-800 text-slate-500 transition-all shadow-sm"
             >
               {isSidebarCollapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
             </button>
@@ -152,7 +152,7 @@ const LayoutContent: React.FC = () => {
           <div className="flex-1 overflow-y-auto px-4 py-8 space-y-10 no-scrollbar">
             {navGroups.map((group, gi) => (
               <div key={gi} className="space-y-3">
-                {!isSidebarCollapsed && (group.label && <p className="px-5 text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">{group.label}</p>)}
+                {!isSidebarCollapsed && (group.label && <p className="px-5 text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2 hidden lg:block">{group.label}</p>)}
                 {group.items.map((item) => (
                   <button
                     key={item.id}
@@ -187,18 +187,18 @@ const LayoutContent: React.FC = () => {
               onClick={() => navigate('/settings')}
               className={cn(
                 "w-full flex items-center gap-4 px-5 py-4 rounded-2xl text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all",
-                activeRibbonKey === 'Settings' ? "bg-slate-100 dark:bg-slate-800 text-primary" : ""
+                activeRibbonKey === 'Settings' ? "bg-white dark:bg-slate-800 text-primary" : ""
               )}
             >
               <SettingsIcon3D size={20} />
-              {!isSidebarCollapsed && <span className="text-[11px] font-black uppercase tracking-widest">Settings</span>}
+              {!isSidebarCollapsed && <span className="text-[11px] font-black uppercase tracking-widest">{t('settings')}</span>}
             </button>
             <button
               onClick={() => setShowSearch(true)}
               className="w-full flex items-center gap-4 px-5 py-4 rounded-2xl text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
             >
               <SearchIcon3D size={20} />
-              {!isSidebarCollapsed && <span className="text-[11px] font-black uppercase tracking-widest">Omni-Search</span>}
+              {!isSidebarCollapsed && <span className="text-[11px] font-black uppercase tracking-widest">{t('omniSearch')}</span>}
             </button>
           </div>
         </aside>
@@ -211,135 +211,124 @@ const LayoutContent: React.FC = () => {
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 rounded-md bg-primary flex items-center justify-center text-[8px] text-white font-black italic">N</div>
-                <span className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Nexus Practice Cloud <span className="text-primary/50 mx-2">•</span> <span className="text-emerald-500">Node Active</span></span>
+                <span className="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">{t('nexusPracticeCloud')} <span className="text-primary/50 mx-2">•</span> <span className="text-emerald-500">{t('nodeActive')}</span></span>
               </div>
             </div>
             <div className="flex items-center gap-6 app-region-no-drag h-full">
               <div className="flex h-full">
-                <button className="w-12 h-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-white/5 transition-colors group"><Minus size={14} className="text-slate-400" /></button>
-                <button className="w-12 h-full flex items-center justify-center hover:bg-slate-100 dark:hover:bg-white/5 transition-colors group"><Square size={10} className="text-slate-400" /></button>
+                <button className="w-12 h-full flex items-center justify-center hover:bg-white dark:hover:bg-white/5 transition-colors group"><Minus size={14} className="text-slate-400" /></button>
+                <button className="w-12 h-full flex items-center justify-center hover:bg-white dark:hover:bg-white/5 transition-colors group"><Square size={10} className="text-slate-400" /></button>
                 <button className="w-14 h-full flex items-center justify-center hover:bg-red-500 group transition-colors"><X size={16} className="text-slate-400 group-hover:text-white" /></button>
               </div>
             </div>
           </div>
 
-          <div className="h-24 flex items-center px-8 gap-10">
-            <div
-              onClick={() => navigate('/')}
-              className="flex items-center gap-4 pr-10 border-r border-slate-100 dark:border-slate-800 shrink-0 cursor-pointer group"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-white font-black shadow-2xl shadow-primary/30 group-hover:scale-105 transition-transform rotate-3">N</div>
-              <div className="flex flex-col">
-                <span className="text-xl font-black text-slate-900 dark:text-white tracking-tighter flex items-center gap-1.5">
-                  NEXUS<span className="text-primary italic">OS</span>
-                </span>
-                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.3em] leading-none mt-1">Version 2.4.0</span>
-              </div>
-            </div>
+          <div className="h-20 lg:h-24 flex items-center px-3 lg:px-8 gap-2 lg:gap-10">
 
-            <nav className="flex items-center gap-3 flex-1 overflow-x-auto no-scrollbar py-2">
-              <div className="flex bg-slate-50 dark:bg-slate-900/50 p-2 rounded-2xl border border-slate-100 dark:border-slate-800/50 shadow-inner">
+
+            <nav className="flex items-center gap-1 lg:gap-3 flex-1 overflow-x-auto no-scrollbar py-2">
+              <>
                 {navGroups[0].items.map(item => (
                   <button
                     key={item.id}
                     onClick={() => navigate(item.path)}
                     className={cn(
-                      "flex flex-col items-center gap-2 px-6 py-3 rounded-xl transition-all min-w-[100px] group relative",
+                      "flex flex-col items-center gap-1 px-1.5 lg:px-6 py-1.5 lg:py-3 rounded-xl transition-all min-w-[45px] lg:min-w-[100px] group relative",
                       activeRibbonKey === item.id
-                        ? "bg-white dark:bg-slate-800 text-primary shadow-xl shadow-slate-200 dark:shadow-none border border-slate-200/50 dark:border-slate-700"
-                        : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                        ? "bg-white dark:bg-slate-800 text-primary shadow-xl shadow-slate-300 dark:shadow-none border border-slate-200 dark:border-slate-700"
+                        : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
                     )}
                   >
                     <div className={cn("transition-all duration-300 group-hover:scale-110", activeRibbonKey === item.id ? "scale-110" : "grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100")}>
                       {item.icon}
                     </div>
-                    <span className="text-[10px] font-black uppercase tracking-widest">{item.label}</span>
+                    <span className="text-[8px] lg:text-[10px] font-black uppercase tracking-widest hidden xl:block">{item.label}</span>
                   </button>
                 ))}
-              </div>
+              </>
 
-              <div className="w-px h-12 bg-slate-100 dark:bg-slate-800 mx-2" />
+              <div className="w-px h-10 bg-white dark:bg-slate-800 mx-0.5 lg:mx-2 shrink-0 hidden sm:block" />
 
-              <div className="flex bg-slate-50 dark:bg-slate-900/50 p-2 rounded-2xl border border-slate-100 dark:border-slate-800/50 shadow-inner">
+              <>
                 {navGroups[1].items.map(item => (
                   <button
                     key={item.id}
                     onClick={() => navigate(item.path)}
                     className={cn(
-                      "flex flex-col items-center gap-2 px-6 py-3 rounded-xl transition-all min-w-[100px] group relative",
+                      "flex flex-col items-center gap-1 px-1.5 lg:px-6 py-1.5 lg:py-3 rounded-xl transition-all min-w-[45px] lg:min-w-[100px] group relative",
                       activeRibbonKey === item.id
-                        ? "bg-white dark:bg-slate-800 text-primary shadow-xl shadow-slate-200 dark:shadow-none border border-slate-200/50 dark:border-slate-700"
-                        : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                        ? "bg-white dark:bg-slate-800 text-primary shadow-xl shadow-slate-300 dark:shadow-none border border-slate-200 dark:border-slate-700"
+                        : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
                     )}
                   >
                     <div className={cn("transition-all duration-300 group-hover:scale-110", activeRibbonKey === item.id ? "scale-110" : "grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100")}>
                       {item.icon}
                     </div>
-                    <span className="text-[10px] font-black uppercase tracking-widest">{item.label}</span>
+                    <span className="text-[8px] lg:text-[10px] font-black uppercase tracking-widest hidden xl:block">{item.label}</span>
                   </button>
                 ))}
-              </div>
+              </>
 
-              <div className="w-px h-12 bg-slate-100 dark:bg-slate-800 mx-2" />
+              <div className="w-px h-10 bg-white dark:bg-slate-800 mx-0.5 lg:mx-2 shrink-0 hidden sm:block" />
 
-              <div className="flex bg-slate-50 dark:bg-slate-900/50 p-2 rounded-2xl border border-slate-100 dark:border-slate-800/50 shadow-inner">
+              <>
                 {navGroups[2].items.map(item => (
                   <button
                     key={item.id}
                     onClick={() => navigate(item.path)}
                     className={cn(
-                      "flex flex-col items-center gap-2 px-6 py-3 rounded-xl transition-all min-w-[100px] group relative",
+                      "flex flex-col items-center gap-1 px-1.5 lg:px-6 py-1.5 lg:py-3 rounded-xl transition-all min-w-[45px] lg:min-w-[100px] group relative",
                       activeRibbonKey === item.id
-                        ? "bg-white dark:bg-slate-800 text-primary shadow-xl shadow-slate-200 dark:shadow-none border border-slate-200/50 dark:border-slate-700"
-                        : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                        ? "bg-white dark:bg-slate-800 text-primary shadow-xl shadow-slate-300 dark:shadow-none border border-slate-200 dark:border-slate-700"
+                        : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
                     )}
                   >
                     <div className={cn("transition-all duration-300 group-hover:scale-110", activeRibbonKey === item.id ? "scale-110" : "grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100")}>
                       {item.icon}
                     </div>
-                    <span className="text-[10px] font-black uppercase tracking-widest">{item.label}</span>
+                    <span className="text-[8px] lg:text-[10px] font-black uppercase tracking-widest hidden xl:block">{item.label}</span>
                   </button>
                 ))}
-              </div>
+              </>
 
-              <div className="w-px h-12 bg-slate-100 dark:bg-slate-800 mx-2" />
+              <div className="w-px h-10 bg-white dark:bg-slate-800 mx-0.5 lg:mx-2 shrink-0 hidden sm:block" />
 
               <button
                 onClick={() => navigate('/settings')}
                 className={cn(
-                  "flex flex-col items-center gap-2 px-6 py-3 rounded-xl transition-all min-w-[100px] group bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800/50",
+                  "flex flex-col items-center gap-1 lg:gap-2 px-1.5 lg:px-6 py-1.5 lg:py-3 rounded-xl transition-all min-w-[45px] lg:min-w-[100px] group bg-white/50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800/50 shrink-0",
                   activeRibbonKey === 'Settings'
-                    ? "bg-white dark:bg-slate-800 text-primary shadow-xl shadow-slate-200 dark:shadow-none border border-primary/20"
-                    : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                    ? "bg-white dark:bg-slate-800 text-primary shadow-xl shadow-slate-300 dark:shadow-none border border-primary/20"
+                    : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
                 )}
               >
                 <SettingsIcon3D size={18} className={cn(activeRibbonKey === 'Settings' ? "" : "grayscale opacity-70")} />
-                <span className="text-[10px] font-black uppercase tracking-widest">Console</span>
+                <span className="text-[8px] lg:text-[10px] font-black uppercase tracking-widest hidden xl:block">{t('console')}</span>
               </button>
             </nav>
 
-            <div className="flex items-center gap-5 shrink-0 pl-10 border-l border-slate-100 dark:border-slate-800">
-              <button onClick={() => setShowSearch(true)} className="w-14 h-14 rounded-2xl bg-slate-50 dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-primary hover:shadow-lg transition-all border border-slate-100 dark:border-slate-800">
-                <SearchIcon3D size={24} />
+            <div className="flex items-center gap-1.5 lg:gap-5 shrink-0 pl-2 lg:pl-10 lg:border-l border-slate-200 dark:border-slate-800">
+              <button onClick={() => setShowSearch(true)} className="w-9 h-9 lg:w-14 lg:h-14 rounded-xl lg:rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center text-slate-500 hover:text-primary hover:shadow-lg transition-all border border-slate-200 dark:border-slate-800">
+                <SearchIcon3D size={18} />
               </button>
 
-              <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="w-14 h-14 rounded-2xl bg-slate-50 dark:bg-slate-900 flex items-center justify-center text-slate-400 hover:text-primary transition-all border border-slate-100 dark:border-slate-800">
-                {theme === 'dark' ? <Moon size={24} /> : <Sun size={24} />}
+              <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="w-9 h-9 lg:w-14 lg:h-14 rounded-xl lg:rounded-2xl bg-white dark:bg-slate-900 flex items-center justify-center text-slate-500 hover:text-primary transition-all border border-slate-200 dark:border-slate-800">
+                {theme === 'dark' ? <Moon size={18} /> : <Sun size={18} />}
               </button>
 
               <div className="relative">
                 <button
                   onClick={() => setShowProfileMenu(!showProfileMenu)}
-                  className="flex items-center gap-4 p-2 bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 hover:border-primary transition-all group"
+                  className="flex items-center gap-2 lg:gap-4 p-1.5 lg:p-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-primary transition-all group"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center text-sm font-black uppercase shadow-lg">
+                  <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-xl bg-primary text-white flex items-center justify-center text-xs lg:text-sm font-black uppercase shadow-lg">
                     {activeDoctor?.name?.charAt(0) || 'D'}
                   </div>
-                  <div className="flex flex-col items-start pr-2">
+                  <div className="flex flex-col items-start pr-2 hidden md:flex">
                     <span className="text-[11px] font-black uppercase text-slate-900 dark:text-white leading-none">{activeDoctor?.name?.split(' ')[1]}</span>
-                    <span className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-1">Active Provider</span>
+                    <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1">{t('provider')}</span>
                   </div>
-                  <ChevronDown size={14} className="text-slate-400 group-hover:text-primary transition-colors" />
+                  <ChevronDown size={14} className="text-slate-500 group-hover:text-primary transition-colors" />
                 </button>
                 <AnimatePresence>
                   {showProfileMenu && (
@@ -347,7 +336,7 @@ const LayoutContent: React.FC = () => {
                       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
                       className="absolute top-full right-0 mt-3 w-64 bg-white dark:bg-[#151a25] border border-slate-200 dark:border-slate-800 shadow-3xl rounded-[2rem] z-[100] overflow-hidden p-3"
                     >
-                      <p className="px-4 py-3 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] border-b dark:border-slate-800 mb-2">Provider Lifecycle</p>
+                      <p className="px-4 py-3 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] border-b dark:border-slate-800 mb-2">{t('providerLifecycle')}</p>
                       {doctors.map(doc => (
                         <button
                           key={doc.id}
@@ -361,9 +350,9 @@ const LayoutContent: React.FC = () => {
                           {doc.name}
                         </button>
                       ))}
-                      <div className="h-px bg-slate-100 dark:bg-slate-800 my-3 mx-2" />
+                      <div className="h-px bg-white dark:bg-slate-800 my-3 mx-2" />
                       <button onClick={() => { navigate('/settings'); setShowProfileMenu(false); }} className="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl text-[11px] font-black uppercase text-slate-500 hover:bg-slate-50 dark:hover:bg-white/5 transition-all">
-                        <SettingsIcon3D size={18} /> Master Settings
+                        <SettingsIcon3D size={18} /> {t('masterSettings')}
                       </button>
                     </motion.div>
                   )}
@@ -395,20 +384,20 @@ const LayoutContent: React.FC = () => {
                 <SearchIcon3D size={24} className="text-primary" /> {t('omniSearch')}... <span className="ml-auto opacity-40 font-mono text-[9px] bg-slate-200 dark:bg-slate-800 px-2 py-0.5 rounded-md">⌘K</span>
               </button>
 
-              <div className="flex items-center gap-4 pl-8 border-l border-slate-100 dark:border-slate-800">
-                <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="w-11 h-11 flex items-center justify-center rounded-2xl text-slate-400 hover:text-primary hover:bg-slate-50 dark:hover:bg-white/5 transition-all">
+              <div className="flex items-center gap-4 pl-8 border-l border-slate-200 dark:border-slate-800">
+                <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="w-11 h-11 flex items-center justify-center rounded-2xl text-slate-500 hover:text-primary hover:bg-white dark:hover:bg-white/5 transition-all">
                   {theme === 'dark' ? <Moon size={22} /> : <Sun size={22} />}
                 </button>
-                <button className="w-11 h-11 flex items-center justify-center rounded-2xl text-slate-400 hover:text-primary hover:bg-slate-50 dark:hover:bg-white/5 relative transition-all">
+                <button className="w-11 h-11 flex items-center justify-center rounded-2xl text-slate-500 hover:text-primary hover:bg-white dark:hover:bg-white/5 relative transition-all">
                   <Bell size={22} />
                   <div className="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white dark:border-[#0a0f1c]" />
                 </button>
-                <div className="h-10 w-px bg-slate-100 dark:bg-slate-800 mx-1" />
-                <button onClick={() => setShowProfileMenu(!showProfileMenu)} className="flex items-center gap-4 group p-1.5 rounded-2xl hover:bg-slate-50 dark:hover:bg-white/5 transition-all relative">
+                <div className="h-10 w-px bg-slate-200 dark:bg-slate-800 mx-1" />
+                <button onClick={() => setShowProfileMenu(!showProfileMenu)} className="flex items-center gap-4 group p-1.5 rounded-2xl hover:bg-white dark:hover:bg-white/5 transition-all relative">
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-blue-600 text-white flex items-center justify-center font-black shadow-xl shadow-primary/20">
                     {activeDoctor?.name?.charAt(0)}
                   </div>
-                  <ChevronDown size={14} className="text-slate-400 group-hover:text-primary transition-colors" />
+                  <ChevronDown size={14} className="text-slate-500 group-hover:text-primary transition-colors" />
                 </button>
               </div>
             </div>
@@ -427,7 +416,7 @@ const LayoutContent: React.FC = () => {
           <div className="flex items-center gap-10">
             <div className="flex items-center gap-3">
               <ShieldCheck size={14} className="text-emerald-500" />
-              <span>Local Database v1.2.4</span>
+              <span>{t('localDb')} v1.2.4</span>
             </div>
           </div>
           <div className="hidden sm:block opacity-60 font-mono">Dental Office Node: ANFA-01 • {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} • {location.pathname}</div>

@@ -117,25 +117,25 @@ const DailyHuddle: React.FC = () => {
       <div className="mt-8 pt-8 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <div className="flex items-center gap-10">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center">
               <Zap size={14} className="text-amber-500" />
             </div>
             <div>
-              <p className="text-[8px] font-black uppercase text-slate-400 tracking-widest">Efficiency</p>
-              <p className="text-[10px] font-black text-slate-900 dark:text-white">94% Target</p>
+              <p className="text-[8px] font-black uppercase text-slate-400 tracking-widest">{t('efficiency')}</p>
+              <p className="text-[10px] font-black text-slate-900 dark:text-white">94% {t('target')}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center">
               <DollarSign size={14} className="text-emerald-500" />
             </div>
             <div>
-              <p className="text-[8px] font-black uppercase text-slate-400 tracking-widest">Collections</p>
-              <p className="text-[10px] font-black text-slate-900 dark:text-white">Active</p>
+              <p className="text-[8px] font-black uppercase text-slate-400 tracking-widest">{t('collections')}</p>
+              <p className="text-[10px] font-black text-slate-900 dark:text-white">{t('active')}</p>
             </div>
           </div>
         </div>
-        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Nexus Practice OS v2.4 • Huddle Sync Ready</p>
+        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Nexus Practice OS v2.4 • {t('huddleSyncReady')}</p>
       </div>
     </motion.div>
   );

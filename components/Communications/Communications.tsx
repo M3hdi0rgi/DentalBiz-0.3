@@ -65,16 +65,17 @@ const generateMockSuggestions = (): RescheduleSuggestion[] => {
 
 const StatusBadge: React.FC<{ status: WhatsAppMessageStatus }> = ({ status }) => {
     const config: Record<WhatsAppMessageStatus, { bg: string; text: string; icon: React.ReactNode }> = {
-        queued: { bg: 'bg-slate-100 dark:bg-slate-800', text: 'text-slate-500', icon: <WaitListIcon3D size={12} /> },
+        queued: { bg: 'bg-white dark:bg-slate-800', text: 'text-slate-500', icon: <WaitListIcon3D size={12} /> },
         sent: { bg: 'bg-blue-50 dark:bg-blue-900/20', text: 'text-blue-600', icon: <SendIcon3D size={12} /> },
         delivered: { bg: 'bg-cyan-50 dark:bg-cyan-900/20', text: 'text-cyan-600', icon: <CheckIcon3D size={12} /> },
         read: { bg: 'bg-emerald-50 dark:bg-emerald-900/20', text: 'text-emerald-600', icon: <EyeIcon3D size={12} /> },
         failed: { bg: 'bg-red-50 dark:bg-red-900/20', text: 'text-red-600', icon: <WarningIcon3D size={12} /> },
     };
     const { bg, text, icon } = config[status];
+    const { t } = useLanguage();
     return (
         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${bg} ${text}`}>
-            {icon} {status}
+            {icon} {t(status)}
         </span>
     );
 };
@@ -122,7 +123,7 @@ const Communications: React.FC = () => {
     const handleSendReminder = (patientId: string, patientName: string) => {
         const patient = DBService.getPatientById(patientId);
         if (!patient) {
-            showToast("Patient not found", "error");
+            showToast(t('patientNotFound'), "error");
             return;
         }
 
@@ -142,7 +143,7 @@ const Communications: React.FC = () => {
         };
         DBService.saveMessage(newMessage);
         refreshMessages();
-        showToast(`Reminder sent to ${patientName}`, 'success');
+        showToast(`${t('reminderSentTo')} ${patientName}`, 'success');
     };
 
     const handleSyncStatus = () => {
@@ -160,9 +161,9 @@ const Communications: React.FC = () => {
 
         if (updatedCount > 0) {
             refreshMessages();
-            showToast(`Synced ${updatedCount} message statuses`, 'info');
+            showToast(t('syncedStatuses', { count: updatedCount }), 'info');
         } else {
-            showToast("No status updates available", 'info');
+            showToast(t('noStatusUpdates'), 'info');
         }
     };
 
@@ -196,7 +197,7 @@ const Communications: React.FC = () => {
         DBService.saveMessage(msg);
         refreshMessages();
 
-        showToast(`Reschedule offer sent via WhatsApp`, 'info');
+        showToast(t('rescheduleOfferSent'), 'info');
     };
 
     const handleAcceptSuggestion = (suggestionId: string, slotIndex: number) => {
@@ -237,7 +238,7 @@ const Communications: React.FC = () => {
         DBService.saveMessage(msg);
         refreshMessages();
 
-        showToast(`Rescheduling confirmed! New appointment created.`, 'success');
+        showToast(t('reschedulingConfirmed'), 'success');
     };
 
     return (
@@ -245,15 +246,15 @@ const Communications: React.FC = () => {
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-2xl font-black uppercase tracking-tight">Communications Hub</h1>
-                    <p className="text-sm text-slate-500 font-bold mt-1">WhatsApp notifications & Smart Rescheduling</p>
+                    <h1 className="text-2xl font-black uppercase tracking-tight">{t('commsHub')}</h1>
+                    <p className="text-sm text-slate-500 font-bold mt-1">{t('commsSub')}</p>
                 </div>
                 <div className="flex items-center gap-3">
                     <button onClick={handleSyncStatus} className="neumorphic-btn px-4 py-2 text-xs font-bold flex items-center gap-2">
-                        <RefreshCw size={14} /> Sync Status
+                        <RefreshCw size={14} /> {t('syncStatus')}
                     </button>
                     <button className="btn-medical-primary px-4 py-2 text-xs font-bold flex items-center gap-2 rounded-md">
-                        <Bell size={14} /> Send Bulk Reminder
+                        <Bell size={14} /> {t('sendBulkReminder')}
                     </button>
                 </div>
             </div>
@@ -261,11 +262,11 @@ const Communications: React.FC = () => {
             {/* Stats Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 {[
-                    { label: 'Total Sent', value: stats.totalSent, icon: <SendIcon3D size={24} /> },
-                    { label: 'Delivered', value: stats.delivered, icon: <CheckIcon3D size={24} /> },
-                    { label: 'Read', value: stats.read, icon: <EyeIcon3D size={24} /> },
-                    { label: 'Failed', value: stats.failed, icon: <WarningIcon3D size={24} /> },
-                    { label: 'Confirm Rate', value: `${stats.confirmationRate}%`, icon: <AnalyticsIcon3D size={24} /> },
+                    { label: t('totalSent'), value: stats.totalSent, icon: <SendIcon3D size={24} /> },
+                    { label: t('delivered'), value: stats.delivered, icon: <CheckIcon3D size={24} /> },
+                    { label: t('read'), value: stats.read, icon: <EyeIcon3D size={24} /> },
+                    { label: t('failed'), value: stats.failed, icon: <WarningIcon3D size={24} /> },
+                    { label: t('confirmRate'), value: `${stats.confirmationRate}%`, icon: <AnalyticsIcon3D size={24} /> },
                 ].map((stat, i) => (
                     <div key={i} className="medical-instrument-panel p-5 flex items-center gap-4">
                         <div className="group-hover:scale-110 transition-transform">
@@ -291,9 +292,9 @@ const Communications: React.FC = () => {
                             }`}
                     >
                         {tab === 'messages' ? (
-                            <span className="flex items-center gap-2"><CommsIcon3D size={18} /> WhatsApp Log</span>
+                            <span className="flex items-center gap-2"><CommsIcon3D size={18} /> {t('whatsappLog')}</span>
                         ) : (
-                            <span className="flex items-center gap-2"><RefreshIcon3D size={18} /> Smart Reschedule</span>
+                            <span className="flex items-center gap-2"><RefreshIcon3D size={18} /> {t('smartReschedule')}</span>
                         )}
                     </button>
                 ))}
@@ -315,7 +316,7 @@ const Communications: React.FC = () => {
                                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                                 <input
                                     type="text"
-                                    placeholder="Search by patient name..."
+                                    placeholder={t('searchByPatient')}
                                     value={searchQuery}
                                     onChange={e => setSearchQuery(e.target.value)}
                                     className="molded-input w-full pl-10 text-sm"
@@ -329,10 +330,10 @@ const Communications: React.FC = () => {
                                         onClick={() => setFilterStatus(status)}
                                         className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase transition-colors ${filterStatus === status
                                             ? 'bg-primary text-white'
-                                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                            : 'bg-white dark:bg-slate-800 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700'
                                             }`}
                                     >
-                                        {status}
+                                        {t(status)}
                                     </button>
                                 ))}
                             </div>
@@ -343,12 +344,12 @@ const Communications: React.FC = () => {
                             <table className="w-full">
                                 <thead>
                                     <tr className="text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50">
-                                        <th className="px-6 py-4 text-left">Patient</th>
-                                        <th className="px-6 py-4 text-left">Type</th>
-                                        <th className="px-6 py-4 text-left">Message</th>
-                                        <th className="px-6 py-4 text-left">Sent</th>
-                                        <th className="px-6 py-4 text-left">Status</th>
-                                        <th className="px-6 py-4 text-right">Actions</th>
+                                        <th className="px-6 py-4 text-left">{t('patient')}</th>
+                                        <th className="px-6 py-4 text-left">{t('status')}</th>
+                                        <th className="px-6 py-4 text-left">{t('message')}</th>
+                                        <th className="px-6 py-4 text-left">{t('sent')}</th>
+                                        <th className="px-6 py-4 text-left">{t('status')}</th>
+                                        <th className="px-6 py-4 text-right">{t('actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -369,8 +370,8 @@ const Communications: React.FC = () => {
                                                 </button>
                                             </td>
                                             <td className="px-6 py-4">
-                                                <span className="px-2 py-1 rounded-sm bg-slate-100 dark:bg-slate-800 text-[10px] font-bold uppercase text-slate-500">
-                                                    {msg.type.replace('_', ' ')}
+                                                <span className="px-2 py-1 rounded-sm bg-white dark:bg-slate-800 text-[10px] font-bold uppercase text-slate-500">
+                                                    {t(msg.type)}
                                                 </span>
                                             </td>
                                             <td className="px-6 py-4 max-w-xs">
@@ -388,7 +389,7 @@ const Communications: React.FC = () => {
                                                 <button
                                                     onClick={() => handleSendReminder(msg.patientId, msg.patientName)}
                                                     className="p-2 rounded-md hover:bg-primary/10 text-primary transition-colors"
-                                                    title="Resend"
+                                                    title={t('resend')}
                                                 >
                                                     <RefreshCw size={14} />
                                                 </button>
@@ -413,10 +414,10 @@ const Communications: React.FC = () => {
                         <div className="flex items-center justify-between">
                             <p className="text-sm text-slate-500 font-bold">
                                 <AnalyticsIcon3D size={18} className="inline mr-2" />
-                                AI-powered suggestions to optimize your schedule
+                                {t('aiSuggestions')}
                             </p>
                             <button className="neumorphic-btn px-4 py-2 text-xs font-bold flex items-center gap-2">
-                                <CalendarIcon3D size={18} /> View Calendar
+                                <CalendarIcon3D size={18} /> {t('calendar')}
                             </button>
                         </div>
 
@@ -437,24 +438,24 @@ const Communications: React.FC = () => {
                                                 <div>
                                                     <p className="text-sm font-black uppercase">{sugg.patientName}</p>
                                                     <p className="text-[10px] text-slate-400 uppercase tracking-widest mt-1">
-                                                        Reason: <span className="text-slate-600 dark:text-slate-300">{sugg.reason.replace('_', ' ')}</span>
+                                                        {t('reason')}: <span className="text-slate-600 dark:text-slate-300">{t(sugg.reason)}</span>
                                                     </p>
                                                     <div className="flex items-center gap-2 mt-2 text-xs text-slate-500">
                                                         <Clock size={12} />
-                                                        Original: {new Date(sugg.originalSlot.start).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
+                                                        {t('original')}: {new Date(sugg.originalSlot.start).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}
                                                         {doctor && <span className="text-slate-400">w/ {doctor.name}</span>}
                                                     </div>
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-2">
                                                 {sugg.notificationSent ? (
-                                                    <span className="text-[10px] font-bold text-emerald-500 flex items-center gap-1"><CheckCheck size={12} /> Notified</span>
+                                                    <span className="text-[10px] font-bold text-emerald-500 flex items-center gap-1"><CheckCheck size={12} /> {t('notified')}</span>
                                                 ) : (
                                                     <button
                                                         onClick={() => handleOfferToPatient(sugg.id)}
                                                         className="neumorphic-btn px-3 py-1.5 text-[10px] font-bold flex items-center gap-1"
                                                     >
-                                                        <Send size={12} /> Offer via WhatsApp
+                                                        <Send size={12} /> {t('offerViaWhatsapp')}
                                                     </button>
                                                 )}
                                             </div>
@@ -479,7 +480,7 @@ const Communications: React.FC = () => {
                                                         <div className="flex items-center gap-2">
                                                             <span className={`text-[10px] font-black px-2 py-1 rounded-full ${slot.score >= 90 ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
                                                                 }`}>
-                                                                {slot.score}% match
+                                                                {slot.score}% {t('match')}
                                                             </span>
                                                             <ChevronRight size={16} className="text-slate-400 group-hover:text-primary transition-colors" />
                                                         </div>
@@ -494,15 +495,15 @@ const Communications: React.FC = () => {
                             {suggestions.length === 0 && (
                                 <div className="text-center py-16">
                                     <UserCheck size={48} className="mx-auto text-slate-300 dark:text-slate-600 mb-4" />
-                                    <p className="text-sm font-bold text-slate-400">No rescheduling suggestions at this time.</p>
-                                    <p className="text-xs text-slate-400 mt-1">The system will suggest optimizations when conflicts or cancellations occur.</p>
+                                    <p className="text-sm font-bold text-slate-400">{t('noSuggestions')}</p>
+                                    <p className="text-xs text-slate-400 mt-1">{t('systemRescheduleHelp')}</p>
                                 </div>
                             )}
                         </div>
                     </motion.div>
                 )}
             </AnimatePresence>
-        </div>
+        </div >
     );
 };
 

@@ -10,8 +10,7 @@ import {
 import { useLanguage } from '../../hooks/useLanguage';
 import { useTheme, Theme } from '../../hooks/useTheme';
 import { DBService } from '../../services/db';
-import { SyncEngine } from '../../services/syncEngine';
-import { AuditLog, Language, PracticeProfile, Doctor, SyncAction } from '../../types';
+import { AuditLog, Language, PracticeProfile, Doctor } from '../../types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useToast } from '../UI/ToastProvider';
 
@@ -23,7 +22,6 @@ const Settings: React.FC = () => {
 
   const [profile, setProfile] = useState<PracticeProfile | null>(null);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
-  const [syncQueue, setSyncQueue] = useState<SyncAction[]>([]);
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [selectedLog, setSelectedLog] = useState<AuditLog | null>(null);
 
@@ -38,7 +36,6 @@ const Settings: React.FC = () => {
   useEffect(() => {
     setProfile(DBService.getPracticeProfile());
     setDoctors(DBService.getDoctors());
-    setSyncQueue(DBService.getSyncQueue());
     if (activeTab === 'audit') setLogs(DBService.getAuditLogs().reverse());
   }, [activeTab]);
 
@@ -74,35 +71,12 @@ const Settings: React.FC = () => {
     showToast(t('save'), "success");
   };
 
-  const simulateGoogleAuth = (docId: string) => {
-    setIsAuthenticating(docId);
-    const config = profile?.googleConfig;
-    const clientId = config?.clientId ? config.clientId.substring(0, 15) + '...' : 'MOCK_CLIENT';
-
-    setTimeout(() => {
-      const updatedDoctors = doctors.map(d =>
-        d.id === docId ? {
-          ...d,
-          googleCalendarId: d.email,
-          googleToken: `oauth2_${clientId}_${Math.random().toString(36).substr(2, 8)}`,
-          lastSync: new Date().toISOString()
-        } : d
-      );
-      setDoctors(updatedDoctors);
-      DBService.saveDoctors(updatedDoctors);
-      setIsAuthenticating(null);
-      showToast(t('googleWorkspace') + " Connected", "success");
-      SyncEngine.flushQueue();
-    }, 2500);
-  };
-
   const disconnectGoogle = (docId: string) => {
     if (confirm(t('delete') + '?')) {
       const updatedDoctors = doctors.map(d =>
         d.id === docId ? {
           ...d,
-          googleCalendarId: undefined,
-          googleToken: undefined
+          // Google fields removed from interface
         } : d
       );
       setDoctors(updatedDoctors);
@@ -112,10 +86,7 @@ const Settings: React.FC = () => {
   };
 
   const handleManualSync = async () => {
-    showToast(t('loading'), "info");
-    await SyncEngine.flushQueue();
-    await SyncEngine.pullExternalChanges();
-    showToast(t('syncStatus') + ": OK", "success");
+    showToast("Feature currently unavailable", "info");
   };
 
   const handleClearCache = () => {
@@ -145,7 +116,6 @@ const Settings: React.FC = () => {
             { id: 'general', icon: Monitor, label: t('appearance') },
             { id: 'practice', icon: Building2, label: t('clinicInfo') },
             { id: 'doctors', icon: User, label: t('doctors') },
-            { id: 'cloud', icon: Cloud, label: t('cloudSync') },
             { id: 'audit', icon: History, label: t('securityLog') },
             { id: 'database', icon: Database, label: t('database') },
           ].map(item => (
@@ -162,7 +132,7 @@ const Settings: React.FC = () => {
           ))}
         </aside>
 
-        <div className="flex-1 win-card rounded-sm min-h-[600px] p-10">
+        <div className="flex-1 rounded-sm min-h-[600px] p-6 lg:p-10 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl">
           <AnimatePresence mode="wait">
             {activeTab === 'general' && (
               <motion.div key="gen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-10">
@@ -184,7 +154,7 @@ const Settings: React.FC = () => {
 
                 <section>
                   <h3 className="text-xs font-black uppercase text-slate-400 mb-6 tracking-widest">{t('interfaceScaling')}</h3>
-                  <div className="p-6 bg-slate-50 dark:bg-slate-800/50 rounded-sm border border-slate-200 dark:border-slate-800 space-y-6">
+                  <div className="p-6 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-6">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-sm font-bold flex items-center gap-2"><Maximize size={16} /> Global Zoom</p>
@@ -209,7 +179,7 @@ const Settings: React.FC = () => {
             )}
 
             {activeTab === 'practice' && profile && (
-              <motion.div key="practice" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
+              <motion.div key="practice" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8 bg-slate-50 dark:bg-slate-900/50 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-inner">
                 <form onSubmit={handleProfileSave} className="space-y-8">
                   <section>
                     <h3 className="text-xs font-black uppercase text-slate-400 tracking-widest mb-6 border-b dark:border-slate-800 pb-2">{t('brandingIdentity')}</h3>
@@ -301,7 +271,7 @@ const Settings: React.FC = () => {
                     <div key={doc.id} className="win-card p-6 rounded-sm border border-slate-200 dark:border-slate-800">
                       <div className="flex justify-between items-start">
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center font-black text-slate-400 text-lg">
+                          <div className="w-12 h-12 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center font-black text-slate-400 text-lg">
                             {doc.name.charAt(0)}
                           </div>
                           <div>
@@ -309,12 +279,12 @@ const Settings: React.FC = () => {
                             <p className="text-[10px] font-mono text-slate-400">{doc.email}</p>
                           </div>
                         </div>
-                        <button onClick={() => handleDoctorUpdate(doc)} className="px-4 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-sm text-[9px] font-black uppercase border border-slate-200 dark:border-slate-700 hover:bg-slate-200">{t('save')}</button>
+                        <button onClick={() => handleDoctorUpdate(doc)} className="px-4 py-1.5 bg-white dark:bg-slate-800 rounded-sm text-[9px] font-black uppercase border border-slate-200 dark:border-slate-700 hover:bg-slate-200">{t('save')}</button>
                       </div>
 
-                      <div className="h-px bg-slate-100 dark:bg-slate-800 my-6" />
+                      <div className="h-px bg-white dark:bg-slate-800 my-6" />
 
-                      <div className="grid grid-cols-2 gap-8">
+                      <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 bg-slate-50 dark:bg-slate-900/50 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-inner">
                         <div className="space-y-4">
                           <h5 className="text-[10px] font-black uppercase text-slate-500 flex items-center gap-2"><Clock size={12} /> {t('operatingHours')}</h5>
                           <div className="flex items-center gap-2">
@@ -325,37 +295,7 @@ const Settings: React.FC = () => {
                         </div>
                         <div className="space-y-4">
                           <h5 className="text-[10px] font-black uppercase text-slate-500 flex items-center gap-2"><Cloud size={12} /> {t('googleWorkspace')}</h5>
-                          {doc.googleCalendarId ? (
-                            <div className="space-y-3">
-                              <div className="p-3 bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-200 dark:border-emerald-800 rounded-sm flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                  <CheckCircle2 size={16} className="text-emerald-600" />
-                                  <div>
-                                    <p className="text-xs font-bold text-emerald-800 dark:text-emerald-400 truncate w-40">{doc.googleCalendarId}</p>
-                                    <p className="text-[9px] text-emerald-600/70 uppercase font-black">{t('active')}</p>
-                                  </div>
-                                </div>
-                                <button onClick={() => disconnectGoogle(doc.id)} className="text-[9px] font-bold text-emerald-700 hover:underline">Disconnect</button>
-                              </div>
-                            </div>
-                          ) : (
-                            <button
-                              onClick={() => simulateGoogleAuth(doc.id)}
-                              disabled={isAuthenticating === doc.id}
-                              className="w-full flex items-center justify-center gap-3 py-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-sm text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm"
-                            >
-                              {isAuthenticating === doc.id ? (
-                                <>
-                                  <RefreshCw size={14} className="animate-spin text-[#0078d4]" />
-                                  <span>{t('loading')}</span>
-                                </>
-                              ) : (
-                                <>
-                                  <span>Sign in with Google</span>
-                                </>
-                              )}
-                            </button>
-                          )}
+                          <p className="text-[10px] text-slate-400 font-bold uppercase italic">External sync functionality is currently disabled for this build.</p>
                         </div>
                       </div>
                     </div>
@@ -403,45 +343,6 @@ const Settings: React.FC = () => {
               </motion.div>
             )}
 
-            {activeTab === 'cloud' && (
-              <motion.div key="cloud" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
-                {profile?.googleConfig && (
-                  <div className="p-6 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm space-y-4">
-                    <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-3">
-                      <Key size={16} className="text-[#0078d4]" /> API Configuration Vault
-                    </h3>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">OAuth Client ID</label>
-                        <input
-                          type="text"
-                          value={profile.googleConfig.clientId || ''}
-                          onChange={(e) => setProfile({ ...profile, googleConfig: { ...profile.googleConfig, clientId: e.target.value } })}
-                          className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm px-3 py-2 text-xs font-mono"
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Client Secret</label>
-                        <input
-                          type="password"
-                          value={profile.googleConfig.clientSecret || ''}
-                          onChange={(e) => setProfile({ ...profile, googleConfig: { ...profile.googleConfig, clientSecret: e.target.value } })}
-                          className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-sm px-3 py-2 text-xs font-mono"
-                        />
-                      </div>
-                    </div>
-                    <div className="flex justify-end pt-2">
-                      <button onClick={handleConfigSave} className="px-4 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-[#0078d4] hover:text-white transition-colors rounded-sm text-[10px] font-black uppercase tracking-widest">{t('save')}</button>
-                    </div>
-                  </div>
-                )}
-
-                <div className="p-6 bg-[#0078d4] text-white rounded-sm flex justify-between items-center shadow-xl">
-                  <div><h4 className="text-xl font-black">{t('cloudSync')} Relay</h4></div>
-                  <button onClick={handleManualSync} className="px-6 py-2 bg-white text-[#0078d4] font-black text-[10px] uppercase rounded-sm shadow-xl flex items-center gap-2"><RefreshCw size={14} /> {t('syncStatus')}</button>
-                </div>
-              </motion.div>
-            )}
 
             {activeTab === 'database' && (
               <motion.div key="database" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">

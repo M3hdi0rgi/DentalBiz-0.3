@@ -87,7 +87,7 @@ const BackstageView: React.FC<BackstageViewProps> = ({ isOpen, onClose }) => {
               <button 
                 key={i}
                 onClick={() => navigateAndClose(item.path)}
-                className="flex items-start gap-6 p-8 border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#2b2b2b] rounded-sm text-left hover:bg-slate-100 dark:hover:bg-[#323232] transition-all group"
+                className="flex items-start gap-6 p-8 border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#2b2b2b] rounded-sm text-left hover:bg-white dark:hover:bg-[#323232] transition-all group"
               >
                 <div className="w-14 h-14 rounded-sm bg-[#0078d4]/10 flex items-center justify-center text-[#0078d4]">
                   <item.icon size={28} />
@@ -100,7 +100,7 @@ const BackstageView: React.FC<BackstageViewProps> = ({ isOpen, onClose }) => {
             ))}
           </div>
 
-          <section className="bg-slate-100 dark:bg-[#323232] border border-slate-200 dark:border-slate-800 rounded-sm p-10 space-y-6">
+          <section className="bg-white dark:bg-[#323232] border border-slate-200 dark:border-slate-800 rounded-sm p-10 space-y-6">
              <h4 className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">Technical Fingerprint</h4>
              <div className="grid grid-cols-4 gap-8">
                 <div>
